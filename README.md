@@ -85,6 +85,12 @@ Requirements: **Python 3.10+** — [python.org downloads](https://www.python.org
 
 Optional: change the proxy URL in the page if you run `jps_proxy.py` on another host/port. The optional Selangor flood-prone layer is served by the same proxy at `/climaterisk`.
 
+## How it works
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture: data flow,
+what is live vs historical, the matching algorithm, limitations, and what you
+need to run it as a single HTML file.
+
 ## Project layout
 
 ```
@@ -93,6 +99,7 @@ malaysia-flood-map/
   jps_proxy.py               stdlib-only proxy: live JPS scrape + nearest-station matching
   start_jps_proxy.ps1        Windows launcher for the proxy
   docs/screenshots/          PNG captures of the current UI
+  docs/ARCHITECTURE.md       how it works: data flow, live vs historical, limitations
   LICENSE                    MIT
   THIRD_PARTY_NOTICES.md     data/API/tiles credits
   CHANGELOG.md

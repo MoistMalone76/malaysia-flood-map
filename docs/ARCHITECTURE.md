@@ -1,0 +1,112 @@
+# Architecture — how the dashboard works
+
+## Overview
+
+One page, four data jobs. `flood.html` is a single self-contained page
+(HTML/CSS/JS inline) built on Leaflet. On load and on every auto-refresh
+(default hourly) it fetches four independent feeds and renders them onto
+one map + sidebar:
+
+1. **River gauges** — tried first from the local proxy (`127.0.0.1:8899/jps`);
+   if unreachable, it falls back to `api.data.gov.my/flood-warning`.
+2. **Hourly rain per gauge** — Open-Meteo hourly precipitation at each gauge's
+   coordinates, in batches of 50 locations, with retry/backoff on HTTP 429.
+3. **Wind & weather** — Open-Meteo current conditions for 8 cities.
+4. **MET warnings** — `api.data.gov.my/weather/warning`.
+
+Derived in the page/proxy: nearest-rain-station matching, rising-risk flags
+(NORMAL level but ≥11 mm/h or ≥30 mm/3h rain, using the higher of observed vs
+model rain), rain-station layer colored by today's rain, 12-hour rain charts
+in popups, search, and click-card-to-fly. Last-good data is cached in
+`localStorage` so a failed refresh shows stale data instead of blanks.
+
+## Data flow
+
+```
+Public Infobanjir (per-state HTML tables)
+        │  scraped by jps_proxy.py (5-min cache, 16 states in parallel)
+        ▼
+jps_proxy.py ──► /jps JSON: gauges + nearest-rain-station match + observed rain
+        │                ▲ coordinates from latestreadings.json
+        │                │ (fallback: data.gov.my flood-warning feed)
+        ▼
+flood.html ──► Open-Meteo hourly precipitation per gauge (batched, 429 backoff)
+        ├────► Open-Meteo current wind/temperature (8 cities)
+        ├────► api.data.gov.my MET warnings
+        └────► Leaflet map: OpenTopoMap / OSM / Esri tiles
+```
+
+## How it gets data — and the proxy's role
+
+`jps_proxy.py` (Python stdlib only, no pip installs) exists because Public
+Infobanjir has no open CORS API:
+
+- Scrapes per-state water-level and rainfall HTML tables for all 16 states
+  (cached 5 minutes).
+- Downloads Public Infobanjir's `latestreadings.json` (~2,700 stations **with
+  coordinates**) as the primary coordinate source; falls back to the
+  data.gov.my feed. The feed is fetched **once** per startup — a second
+  immediate request tends to be rate-limited (HTTP 429), with retries.
+- Matches scraped rain stations to coordinates (exact name → station ID →
+  fuzzy name within the same state).
+- Attaches each gauge to its **nearest rainfall station by haversine
+  distance**, inheriting that station's observed rain (today, last hour via
+  `cum_hourly`, 7-day series). Gauges without coordinates fall back to their
+  district's average rainfall.
+- Also serves the optional Selangor flood-prone layer at `/climaterisk`.
+
+## What is live vs not
+
+| Data | Live? | Notes |
+|---|---|---|
+| River levels **with proxy** | Yes | As fresh as each station's own update (~hourly); date badge in the header |
+| River levels **without proxy** (incl. GitHub Pages) | No — historical | data.gov.my feed froze 23 Feb 2024 |
+| Observed rain (today, last hour) | Yes, with proxy | From the matched station's own reading; district-average fallback |
+| Hourly rain 1h/3h/24h + chart | Yes, always | Open-Meteo **model** precipitation, not a measurement at the gauge |
+| Wind, temperature, MET warnings | Yes, always | Open-Meteo / data.gov.my, keyless |
+| Level trend/increment | No, in live mode | Only the historical feed carries trend; live mode is level-vs-thresholds |
+| Map tiles | Static | OpenTopoMap/OSM/Esri tiles; terrain doesn't change |
+
+## Limitations
+
+- **Matching is heuristic**: coordinates are matched by name/ID/fuzzy within
+  state; ~418 rain stations and ~586/622 gauges have coordinates — the rest
+  use fallbacks. Distances are shown in popups so you can judge.
+- **Rising-risk is a heuristic flag, not a forecast** — heavy rain on a gauge
+  still below its normal level.
+- **Rate limits**: Open-Meteo's free tier returns 429 under bursts; retries
+  with backoff usually recover, but a load can still miss some hourly batches
+  (they refill on the next refresh).
+- **Upstream freshness varies**: stations update at different times; the
+  proxy cache adds up to 5 minutes.
+- **Map shows a subset**: only Alert/Danger/rising-risk gauges are plotted;
+  NORMAL gauges are reached via search/sidebar.
+- **Single-page state**: settings/cache live in `localStorage` per browser;
+  no accounts, no server-side history/trends database.
+
+## Dependencies
+
+### Page alone (single HTML file)
+
+- Any modern browser + internet. Leaflet 1.9.4 and map tiles load from CDNs;
+  data.gov.my and Open-Meteo are called directly (CORS-open, keyless).
+- No build step, no server required.
+- Caveat: some in-app preview browsers block the Leaflet CDN under their
+  content-security policy — use a normal browser tab or
+  `python -m http.server`.
+
+### Live gauges
+
+Additionally: Python 3.10+ running `jps_proxy.py` on the same machine
+(standard library only), with the page's "JPS proxy" field pointing at it
+(default `http://127.0.0.1:8899/jps`).
+
+### GitHub Pages
+
+Works as-is in historical-fallback mode (live weather/warnings/hourly rain,
+historical gauges). Live JPS gauges always need the local proxy.
+
+### Offline
+
+Nothing works offline except already-cached sidebar data and settings —
+tiles, APIs, and the proxy scrape all need internet.
