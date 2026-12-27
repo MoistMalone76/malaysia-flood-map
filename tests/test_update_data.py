@@ -2,7 +2,7 @@
 import os, sys, unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
-from update_data import num, trim_rows  # noqa: E402
+from update_data import num, trim_rows, validate_rows  # noqa: E402
 
 
 class TestNum(unittest.TestCase):
@@ -20,6 +20,22 @@ class TestNum(unittest.TestCase):
         self.assertEqual(num("3.14159"), 3.1416)
         self.assertEqual(num("0"), 0.0)
         self.assertEqual(num(12), 12.0)
+
+    def test_nan_and_infinity_become_none(self):
+        self.assertIsNone(num("nan"))
+        self.assertIsNone(num("inf"))
+        self.assertIsNone(num("-inf"))
+
+
+class TestValidateRows(unittest.TestCase):
+    def test_non_list_and_empty_are_rejected(self):
+        for bad in (None, {}, [], "x"):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                validate_rows(bad)
+
+    def test_non_empty_list_passes_through(self):
+        rows = [{"station_name": "S"}]
+        self.assertIs(validate_rows(rows), rows)
 
 
 class TestTrimRows(unittest.TestCase):
@@ -42,6 +58,11 @@ class TestTrimRows(unittest.TestCase):
 
     def test_empty_input_gives_empty_output(self):
         self.assertEqual(trim_rows([]), [])
+
+    def test_non_dict_rows_are_skipped(self):
+        rows = ["bad", None, {"station_name": "S", "latitude": 3.1, "longitude": 101.7}]
+        out = trim_rows(rows)
+        self.assertEqual([r["station_name"] for r in out], ["S"])
 
 
 if __name__ == "__main__":

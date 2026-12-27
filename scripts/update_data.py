@@ -5,7 +5,7 @@ so the hosted (GitHub Pages) copy of the map has live data without a local proxy
 
 Usage: python scripts/update_data.py
 """
-import json, os, sys, urllib.request
+import json, math, os, sys, urllib.request
 
 SRC = "https://publicinfobanjir.water.gov.my/wp-content/themes/enlighten/data/latestreadings.json"
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "latest.json")
@@ -23,7 +23,16 @@ def num(v):
         x = float(v)
     except (TypeError, ValueError):
         return None
-    return None if x == -9999 else round(x, 4)
+    if not math.isfinite(x) or x == -9999:
+        return None
+    return round(x, 4)
+
+
+def validate_rows(rows):
+    """Reject a malformed or empty upstream payload instead of committing it."""
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("upstream latestreadings is empty or not a list")
+    return rows
 
 
 def trim_rows(rows):
@@ -31,7 +40,7 @@ def trim_rows(rows):
     converting numeric strings to floats (upstream -9999 sentinel -> None)."""
     out = []
     for r in rows:
-        if not r.get("latitude") or not r.get("longitude"):
+        if not isinstance(r, dict) or not r.get("latitude") or not r.get("longitude"):
             continue
         row = {}
         for f in FIELDS:
@@ -43,7 +52,7 @@ def trim_rows(rows):
 def main():
     req = urllib.request.Request(SRC, headers={"User-Agent": "Mozilla/5.0"})
     raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", errors="replace")
-    out = trim_rows(json.loads(raw))
+    out = trim_rows(validate_rows(json.loads(raw)))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(out, fh, separators=(",", ":"), ensure_ascii=False)

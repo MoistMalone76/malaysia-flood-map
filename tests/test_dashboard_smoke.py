@@ -48,7 +48,10 @@ class _PageParser(HTMLParser):
         self.ids = []
         self.links = []
         self.scripts = []
+        self.script_tags = []
         self.stylesheets = []
+        self.stylesheet_tags = []
+        self.metas = []
         self._in_inline_script = False
         self._inline_script_parts = []
 
@@ -58,7 +61,10 @@ class _PageParser(HTMLParser):
             self.ids.append(a["id"])
         if tag == "a" and "href" in a:
             self.links.append(a)
+        if tag == "meta":
+            self.metas.append(a)
         if tag == "script":
+            self.script_tags.append(a)
             if a.get("src"):
                 self.scripts.append(a["src"])
             else:
@@ -66,6 +72,7 @@ class _PageParser(HTMLParser):
                 self._inline_script_parts = []
         if tag == "link" and a.get("rel") == "stylesheet" and a.get("href"):
             self.stylesheets.append(a["href"])
+            self.stylesheet_tags.append(a)
 
     def handle_data(self, data):
         if self._in_inline_script:
@@ -116,8 +123,35 @@ class TestDashboardStructure(unittest.TestCase):
         self.assertTrue(any("leaflet@1.9.4" in s for s in self.parser.stylesheets))
         for token in ("fetchGauges", "fetchWarnings", "fetchHourlyRain", "renderGauges",
                       "setBasemap", "refreshAll();", "data/latest.json",
-                      "/climaterisk", "data/selangor-flood-prone.geojson"):
+                      "/climaterisk", "data/selangor-flood-prone.geojson",
+                      "function esc(", "function indOf("):
             self.assertIn(token, self.inline_js, f"inline JS missing {token!r}")
+
+    def test_external_assets_have_sri_and_csp_is_declared(self):
+        leaflet_js = next(
+            s for s in self.parser.script_tags
+            if "leaflet@1.9.4" in (s.get("src") or "")
+        )
+        leaflet_css = next(
+            s for s in self.parser.stylesheet_tags
+            if "leaflet@1.9.4" in (s.get("href") or "")
+        )
+        for tag in (leaflet_js, leaflet_css):
+            self.assertTrue((tag.get("integrity") or "").startswith("sha256-"))
+            self.assertIn("crossorigin", tag)
+        csp = next(
+            (m.get("content") or "") for m in self.parser.metas
+            if (m.get("http-equiv") or "").lower() == "content-security-policy"
+        )
+        for directive in ("default-src 'self'", "script-src", "object-src 'none'",
+                          "base-uri 'self'", "form-action 'none'"):
+            self.assertIn(directive, csp)
+
+    def test_indicator_is_sanitised_and_values_are_escaped_in_html(self):
+        self.assertIn("class=\"gauge ${ind}\"", self.html)
+        self.assertNotIn("class=\"gauge ${g.water_level_indicator", self.html)
+        self.assertIn("esc(g.water_level_current)", self.html)
+        self.assertIn("esc(r.distance_km)", self.html)
 
     def test_data_sources_dashboard_link_points_to_readme_section(self):
         matches = [a for a in self.parser.links if a.get("href") == DATA_SOURCES_URL]

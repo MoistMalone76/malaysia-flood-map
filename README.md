@@ -173,6 +173,14 @@ structure and links, both data snapshots, and serving the page and snapshots
 over a local HTTP server. GitHub Actions runs it on pushes and pull requests
 (`.github/workflows/tests.yml`).
 
+## Security
+
+- Upstream text and numeric fields are escaped before being inserted into HTML, and gauge indicators are restricted to the four known values.
+- Leaflet assets are version-pinned and loaded with Subresource Integrity; the page also declares a Content-Security-Policy meta tag and external links use `rel="noopener noreferrer"`.
+- Data fetchers validate upstream payloads (non-empty JPS snapshot, valid GeoJSON feature coordinates, finite numbers) before committing to `data/`.
+- GitHub Actions are pinned to full commit SHAs with least-privilege `permissions`, and Dependabot is configured to keep those pins updated.
+- The local proxy binds only to `127.0.0.1`, serves fixed upstream feeds only, serializes refreshes, and returns generic error messages without internal details.
+
 ## Troubleshooting
 
 - **Gauges say "historical"** — no live source was reachable. On the hosted page or a local HTTP server, check that `data/latest.json` exists and the hourly `update-data.yml` workflow is succeeding. When opening `flood.html` as a local file or running without a snapshot, start `python jps_proxy.py`, check the "JPS proxy" field points at it, and mind firewall prompts for Python.

@@ -19,6 +19,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
   serving, and test CI workflow.
 - Data Source & Freshness dashboard heading link to the README section.
 
+### Security
+
+- Escape all upstream fields rendered into HTML and whitelist gauge
+  indicators, closing XSS paths in map popups, gauge cards, rain popups, and
+  hourly-rain charts.
+- Add Subresource Integrity to Leaflet CSS/JS, a Content-Security-Policy meta
+  tag, and `rel="noopener noreferrer"` on external links.
+- Validate upstream snapshots (non-empty JPS payload, finite numbers, valid
+  GeoJSON coordinates) before committing.
+- Pin GitHub Actions to full commit SHAs, add Dependabot config, keep
+  least-privilege workflow permissions, and harden the local proxy (serialized
+  refreshes, generic errors, security headers, no NaN/Infinity in JSON).
+
 ### Fixed
 
 - Fetch timeouts for upstream requests, HTML escaping of upstream text,

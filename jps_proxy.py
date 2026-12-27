@@ -26,7 +26,9 @@ URL_TPL = BASE + "?state={code}&district=ALL&station=ALL&lang=en"
 _cache = {"t": 0, "data": None}
 _climate_cache = {"t": 0, "data": None}
 _climate_lock = threading.Lock()
+_climate_refresh_lock = threading.Lock()
 _lock = threading.Lock()
+_refresh_lock = threading.Lock()
 
 
 def _norm_name(s):
@@ -76,9 +78,10 @@ LATEST_URL = "https://publicinfobanjir.water.gov.my/wp-content/themes/enlighten/
 def _f(v):
     try:
         x = float(v)
-        return x if x >= 0 else None  # -9999 sentinel = no data
     except (TypeError, ValueError):
         return None
+    # -9999 sentinel = no data; reject NaN/Infinity so JSON stays valid
+    return x if math.isfinite(x) and x >= 0 else None
 
 
 def fetch_latest_entries():
@@ -352,76 +355,105 @@ def scrape_all():
     return all_rows
 
 
+def _cached(cache, lock):
+    with lock:
+        if cache["data"] is not None and (time.time() - cache["t"]) < CACHE_TTL:
+            return cache["data"]
+    return None
+
+
 def get_data():
-    with _lock:
-        if _cache["data"] is not None and (time.time() - _cache["t"]) < CACHE_TTL:
-            return _cache["data"]
-    data = scrape_all()
-    with _lock:
-        _cache["data"] = data
-        _cache["t"] = time.time()
-    return data
+    cached = _cached(_cache, _lock)
+    if cached is not None:
+        return cached
+    # Serialize refreshes so concurrent requests can't stampede upstream scrapes.
+    with _refresh_lock:
+        cached = _cached(_cache, _lock)
+        if cached is not None:
+            return cached
+        data = scrape_all()
+        with _lock:
+            _cache["data"] = data
+            _cache["t"] = time.time()
+        return data
 
 CLIMATE_URL = "https://climaterisk.analitik.my/data/selangor-flood-2026-v2/points.geojson"
 
 def get_climate():
-    with _climate_lock:
-        if _climate_cache["data"] is not None and (time.time() - _climate_cache["t"]) < CACHE_TTL:
-            return _climate_cache["data"]
-    req = urllib.request.Request(CLIMATE_URL, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://climaterisk.analitik.my/"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        raw = resp.read().decode("utf-8")
-    data = json.loads(raw)
-    with _climate_lock:
-        _climate_cache["data"] = data
-        _climate_cache["t"] = time.time()
-    return data
+    cached = _cached(_climate_cache, _climate_lock)
+    if cached is not None:
+        return cached
+    with _climate_refresh_lock:
+        cached = _cached(_climate_cache, _climate_lock)
+        if cached is not None:
+            return cached
+        req = urllib.request.Request(CLIMATE_URL, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://climaterisk.analitik.my/"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read().decode("utf-8")
+        data = json.loads(raw)
+        if not isinstance(data, dict) or not isinstance(data.get("features"), list):
+            raise ValueError("upstream climate payload is not a FeatureCollection")
+        with _climate_lock:
+            _climate_cache["data"] = data
+            _climate_cache["t"] = time.time()
+        return data
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
+    def _send_error_text(self, msg):
+        # Never echo exception details (paths/URLs) to the browser.
+        body = msg.encode("utf-8")
+        self.send_response(500)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_ok(self, data, content_type):
+        body = json.dumps(data).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         path = self.path.split("?")[0]
         if path == "/climaterisk":
             try:
-                data = get_climate()
-                body = json.dumps(data).encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/geo+json; charset=utf-8")
-                self.send_header("Access-Control-Allow-Origin", "*")
-                self.send_header("Cache-Control", "no-cache")
-                self.end_headers()
-                self.wfile.write(body)
+                self._send_ok(get_climate(), "application/geo+json; charset=utf-8")
             except Exception as e:
-                self.send_response(500)
-                self.send_header("Content-Type", "text/plain")
-                self.send_header("Access-Control-Allow-Origin", "*")
-                self.end_headers()
-                self.wfile.write(str(e).encode())
+                print("climate error:", e)
+                self._send_error_text("upstream climate layer unavailable")
             return
         if path == "/jps":
             try:
-                data = get_data()
-                body = json.dumps(data).encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.send_header("Access-Control-Allow-Origin", "*")
-                self.send_header("Cache-Control", "no-cache")
-                self.end_headers()
-                self.wfile.write(body)
+                self._send_ok(get_data(), "application/json; charset=utf-8")
             except Exception as e:
-                self.send_response(500)
-                self.send_header("Content-Type", "text/plain")
-                self.send_header("Access-Control-Allow-Origin", "*")
-                self.end_headers()
-                self.wfile.write(str(e).encode())
-        else:
-            self.send_response(404)
-            self.end_headers()
+                print("jps error:", e)
+                self._send_error_text("upstream JPS feed unavailable")
+            return
+        body = b"not found"
+        self.send_response(404)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_OPTIONS(self):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
 
     def log_message(self, *a):

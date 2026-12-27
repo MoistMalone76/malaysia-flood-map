@@ -41,6 +41,11 @@ class TestF(unittest.TestCase):
         self.assertIsNone(jp._f(None))
         self.assertIsNone(jp._f("abc"))
 
+    def test_nan_and_infinity_become_none(self):
+        self.assertIsNone(jp._f("nan"))
+        self.assertIsNone(jp._f("inf"))
+        self.assertIsNone(jp._f("-inf"))
+
 
 class TestHaversine(unittest.TestCase):
     def test_same_point_is_zero(self):
@@ -58,6 +63,12 @@ class _FakeResp:
     def read(self):
         return self._body
 
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
 
 # One fake rainfall table row: No, ID, Name, District, Updated, 6 daily, today, extra
 FAKE_HTML = b"""<table><tr>
@@ -74,6 +85,23 @@ class TestParseRainfall(unittest.TestCase):
         self.assertEqual(rows[0]["rainfall_today"], 4.5)
         self.assertEqual(rows[0]["rainfall_daily"], [1.0, None, 3.0, 0.0, 2.5, 10.0, 4.5])
         self.assertNotIn(-9999.0, rows[0]["rainfall_daily"])
+
+
+class TestClimateValidation(unittest.TestCase):
+    def setUp(self):
+        jp._climate_cache.update(t=0, data=None)
+
+    def test_non_feature_collection_is_rejected_and_not_cached(self):
+        with patch.object(jp.urllib.request, "urlopen", return_value=_FakeResp(b'{"type":"x"}')):
+            with self.assertRaises(ValueError):
+                jp.get_climate()
+        self.assertIsNone(jp._climate_cache["data"])
+
+    def test_valid_feature_collection_is_returned(self):
+        body = b'{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[101.5,3.2]},"properties":{}}]}'
+        with patch.object(jp.urllib.request, "urlopen", return_value=_FakeResp(body)):
+            data = jp.get_climate()
+        self.assertEqual(data["type"], "FeatureCollection")
 
 
 if __name__ == "__main__":

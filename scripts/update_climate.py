@@ -6,7 +6,7 @@ local proxy (and without relying on the upstream site's missing CORS header).
 
 Usage: python scripts/update_climate.py
 """
-import json, os, sys, urllib.request
+import json, math, os, sys, urllib.request
 
 SRC = "https://climaterisk.analitik.my/data/selangor-flood-2026-v2/points.geojson"
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "selangor-flood-prone.geojson")
@@ -20,12 +20,19 @@ def validate_geojson(data):
     features = data.get("features")
     if not isinstance(features, list) or not features:
         raise ValueError("GeoJSON has no features")
+    def is_coord(v):
+        return (isinstance(v, (int, float)) and not isinstance(v, bool)
+                and math.isfinite(v))
+
     for feature in features:
         geom = feature.get("geometry") if isinstance(feature, dict) else None
         coords = geom.get("coordinates") if isinstance(geom, dict) else None
-        if (not isinstance(coords, list) or len(coords) < 2
-                or not all(isinstance(v, (int, float)) for v in coords[:2])):
+        if not isinstance(coords, list) or len(coords) < 2:
             raise ValueError("feature without numeric point coordinates")
+        lon, lat = coords[0], coords[1]
+        if not (is_coord(lon) and is_coord(lat)
+                and -180 <= lon <= 180 and -90 <= lat <= 90):
+            raise ValueError("feature with invalid point coordinates")
     return data
 
 

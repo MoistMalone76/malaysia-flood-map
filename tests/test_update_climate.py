@@ -46,7 +46,9 @@ class TestValidateGeojson(unittest.TestCase):
             uc.validate_geojson({"type": "FeatureCollection", "features": []})
 
     def test_feature_without_numeric_coordinates_rejected(self):
-        for coords in (None, [101.5], ["a", "b"]):
+        for coords in (None, [101.5], ["a", "b"], [True, 3.2],
+                       [float("nan"), 3.2], [float("inf"), 3.2],
+                       [181, 3.2], [101.5, 91]):
             bad = {"type": "FeatureCollection", "features": [{
                 "type": "Feature",
                 "geometry": {"type": "Point", "coordinates": coords},
@@ -54,6 +56,11 @@ class TestValidateGeojson(unittest.TestCase):
             }]}
             with self.assertRaises(ValueError, msg=repr(coords)):
                 uc.validate_geojson(bad)
+
+    def test_non_dict_feature_rejected(self):
+        bad = {"type": "FeatureCollection", "features": ["not a feature"]}
+        with self.assertRaises(ValueError):
+            uc.validate_geojson(bad)
 
 
 class TestFetchGeojson(unittest.TestCase):
