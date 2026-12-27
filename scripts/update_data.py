@@ -26,10 +26,9 @@ def num(v):
     return None if x == -9999 else round(x, 4)
 
 
-def main():
-    req = urllib.request.Request(SRC, headers={"User-Agent": "Mozilla/5.0"})
-    raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", errors="replace")
-    rows = json.loads(raw)
+def trim_rows(rows):
+    """Keep only stations with coordinates and the FIELDS the page needs,
+    converting numeric strings to floats (upstream -9999 sentinel -> None)."""
     out = []
     for r in rows:
         if not r.get("latitude") or not r.get("longitude"):
@@ -38,6 +37,13 @@ def main():
         for f in FIELDS:
             row[f] = num(r.get(f)) if f in NUMERIC else (r.get(f) or None)
         out.append(row)
+    return out
+
+
+def main():
+    req = urllib.request.Request(SRC, headers={"User-Agent": "Mozilla/5.0"})
+    raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", errors="replace")
+    out = trim_rows(json.loads(raw))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(out, fh, separators=(",", ":"), ensure_ascii=False)
