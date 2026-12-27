@@ -198,6 +198,10 @@ const $ = id => document.getElementById(id);
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2600)}
 function fmtTime(d){return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
 function rv(v){return v==null?'—':v}
+// Escape upstream text before interpolating into innerHTML (station names, warning text, GeoJSON props)
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// AbortSignal that fires after ms (fetch timeouts, so a hung upstream can't block fallbacks)
+function fetchTimeout(ms){ const c=new AbortController(); setTimeout(()=>c.abort(),ms); return c.signal; }
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
@@ -276,15 +280,15 @@ function gaugeMarker(g){
   const c = isRisingRisk(g) ? '#a78bfa' : (IND_COLOR[g.water_level_indicator] || '#8598aa');
   const marker = L.circleMarker([g.latitude,g.longitude],{radius:7,fillColor:c,color:'#070b10',weight:1.5,fillOpacity:.9,opacity:1})
     .bindPopup(`<div style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.4">
-      <b>${g.station_name}</b><br>
-      <span style="color:#555">${g.main_basin||''} · ${g.district}, ${g.state}</span><br>
+      <b>${esc(g.station_name)}</b><br>
+      <span style="color:#555">${esc(g.main_basin||'')} · ${esc(g.district)}, ${esc(g.state)}</span><br>
       <b style="color:${IND_COLOR[g.water_level_indicator]}">${g.water_level_indicator}</b> · ${g.water_level_current} m${isRisingRisk(g)?' · <b style="color:#a78bfa">RISING RISK — heavy rain, level still normal</b>':''}<br>
       Normal ${g.water_level_normal_level} · Alert ${g.water_level_alert_level} · Warning ${g.water_level_warning_level} · Danger ${g.water_level_danger_level}<br>
-      Trend: ${g.water_level_trend||'—'} · +${g.water_level_increment} m<br>
+      Trend: ${esc(g.water_level_trend||'—')} · +${g.water_level_increment} m<br>
       Rain 1h: ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm<br>
-      ${g.nearest_rain_station?`Nearest rain station: <b>${g.nearest_rain_station.station_name}</b> (${g.nearest_rain_station.distance_km} km)<br>`:''}
+      ${g.nearest_rain_station?`Nearest rain station: <b>${esc(g.nearest_rain_station.station_name)}</b> (${g.nearest_rain_station.distance_km} km)<br>`:''}
       ${g.rainfall_hourly?`Hourly rain (Open-Meteo): <b>${g.rainfall_hourly.h1} mm</b> last hour · ${g.rainfall_hourly.h3} mm / 3h · ${g.rainfall_hourly.h24} mm / 24h<br>${rainChart(g.rainfall_hourly.series)}`:''}
-      <span style="color:#888;font-size:11px">Updated ${g.water_level_update_datetime}</span>
+      <span style="color:#888;font-size:11px">Updated ${esc(g.water_level_update_datetime)}</span>
     </div>`,{maxWidth:280});
   marker.on('popupopen', ()=>showLink(g));
   return marker;
@@ -353,7 +357,7 @@ async function fetchGauges(){
   lsSet('proxyUrl', proxyUrl);
   if(proxyUrl){
     try {
-      const r = await fetch(proxyUrl, {cache:'no-store'});
+      const r = await fetch(proxyUrl, {cache:'no-store', signal: fetchTimeout(20000)});
       if(r.ok){
         const d = await r.json();
         if(Array.isArray(d) && d.length){
@@ -382,7 +386,7 @@ async function fetchGauges(){
   return Array.isArray(data)?data:(data.data||[]);
 }
 async function fetchWarnings(){
-  const r = await fetch('https://api.data.gov.my/weather/warning/?limit=50');
+  const r = await fetch('https://api.data.gov.my/weather/warning/?limit=50', {signal: fetchTimeout(15000)});
   if(!r.ok) throw new Error('warn HTTP '+r.status);
   const data = await r.json();
   return Array.isArray(data)?data:(data.data||[]);
@@ -443,7 +447,7 @@ async function fetchHourlyRain(list){
 }
 async function fetchWind(loc){
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Asia%2FKuala_Lumpur`;
-  const r = await fetch(url);
+  const r = await fetch(url, {signal: fetchTimeout(15000)});
   if(!r.ok) throw new Error(loc.name+' HTTP '+r.status);
   const d = await r.json();
   return d.current || {};
@@ -488,11 +492,11 @@ function renderGaugeList(){
     const rising = isRisingRisk(g);
     const ind = rising ? 'rising' : (g.water_level_indicator||'NORMAL').toLowerCase();
     return `<div class="gauge ${ind}" data-idx="${gauges.indexOf(g)}" title="Show on map">
-      <span class="lvl" style="color:${rising?'#a78bfa':IND_COLOR[g.water_level_indicator]}">${rising?'RISING RISK':g.water_level_indicator}</span>
-      <div class="name">${g.station_name}</div>
-      <div class="meta">${g.main_basin||g.sub_basin||''} · ${g.district}, ${g.state}<br>
-      Level ${g.water_level_current} m (danger ${g.water_level_danger_level}) · trend ${g.water_level_trend||'—'}<br>
-      Rain 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.rainfall_hourly?` · 3h ${g.rainfall_hourly.h3} · 24h ${g.rainfall_hourly.h24} mm`:''}${g.nearest_rain_station?`<br>Nearest rain: ${g.nearest_rain_station.station_name} (${g.nearest_rain_station.distance_km} km)`:''} · ${g.water_level_update_datetime}</div>
+      <span class="lvl" style="color:${rising?'#a78bfa':IND_COLOR[g.water_level_indicator]}">${rising?'RISING RISK':esc(g.water_level_indicator)}</span>
+      <div class="name">${esc(g.station_name)}</div>
+      <div class="meta">${esc(g.main_basin||g.sub_basin||'')} · ${esc(g.district)}, ${esc(g.state)}<br>
+      Level ${g.water_level_current} m (danger ${g.water_level_danger_level}) · trend ${esc(g.water_level_trend||'—')}<br>
+      Rain 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.rainfall_hourly?` · 3h ${g.rainfall_hourly.h3} · 24h ${g.rainfall_hourly.h24} mm`:''}${g.nearest_rain_station?`<br>Nearest rain: ${esc(g.nearest_rain_station.station_name)} (${g.nearest_rain_station.distance_km} km)`:''} · ${esc(g.water_level_update_datetime)}</div>
     </div>`;
   };
   const h1of = g => Math.max(g.rainfall_hourly?g.rainfall_hourly.h1:-1, g.rainfall_latest_1hr!=null?g.rainfall_latest_1hr:-1);
@@ -500,7 +504,7 @@ function renderGaugeList(){
   $('gaugeList').innerHTML =
     (risingList.length ? `<div class="rising-head">⚠ Heavy rain — level still normal (${risingList.length})</div>` + risingList.map(gaugeCard).join('') : '')
     + list.filter(g=>!isRisingRisk(g)).map(gaugeCard).join('')
-    || `<div class="empty">${q ? 'No gauges match “'+q+'”' : 'No active flood alerts.'}</div>`;
+    || `<div class="empty">${q ? 'No gauges match “'+esc(q)+'”' : 'No active flood alerts.'}</div>`;
   if($('rainToggle').checked) renderRainStations();
 }
 
@@ -511,9 +515,9 @@ function renderWarnings(){
     const issued = w.warning_issue&&w.warning_issue.issued ? w.warning_issue.issued : '';
     const text = (w.text_en||'').slice(0,260);
     return `<div class="warn">
-      <div class="title">${title}</div>
-      <div class="meta">Valid ${w.valid_from} → ${w.valid_to}${issued?' · issued '+issued:''}</div>
-      <div class="text">${text}${text.length>=260?'…':''}</div>
+      <div class="title">${esc(title)}</div>
+      <div class="meta">Valid ${esc(w.valid_from)} → ${esc(w.valid_to)}${issued?' · issued '+esc(issued):''}</div>
+      <div class="text">${esc(text)}${text.length>=260?'…':''}</div>
     </div>`;
   }).join('');
 }
@@ -566,12 +570,12 @@ function renderRainStations(){
   seen.forEach(({r,gauge})=>{
     const m = L.circleMarker([r.latitude, r.longitude], {radius:4, fillColor:rainColor(gauge.rainfall_total_today), color:'#070b10', weight:1, fillOpacity:.95, opacity:1});
     m.bindPopup(`<div style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.4">
-      <b style="color:#0284c7">🌧 ${r.station_name}</b><br>
-      <span style="color:#555">${r.district||''} rainfall station</span><br>
+      <b style="color:#0284c7">🌧 ${esc(r.station_name)}</b><br>
+      <span style="color:#555">${esc(r.district||'')} rainfall station</span><br>
       Rain today: ${rv(gauge.rainfall_total_today)} mm${gauge.rainfall_latest_1hr!=null?` · last hour ${gauge.rainfall_latest_1hr} mm`:''}<br>
-      Matched gauge: <b>${gauge.station_name}</b> (${r.distance_km} km)<br>
+      Matched gauge: <b>${esc(gauge.station_name)}</b> (${r.distance_km} km)<br>
       <span style="color:#0284c7;font-size:11px">Click the marker to fly to its gauge</span><br>
-      <span style="color:#888;font-size:11px">Rain updated ${gauge.rainfall_updated||'—'}</span>
+      <span style="color:#888;font-size:11px">Rain updated ${esc(gauge.rainfall_updated||'—')}</span>
     </div>`, {maxWidth:280});
     m.on('click', ()=>flyToGauge(gauge));
     m.on('popupopen', ()=>showLink(gauge));
@@ -603,10 +607,10 @@ function renderClimate(data){
     const lat=coords[1], lon=coords[0];
     const marker = L.circleMarker([lat,lon],{radius:4,fillColor:'#f97316',color:'#070b10',weight:1,fillOpacity:.8,opacity:1});
     marker.bindPopup(`<div style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.4">
-      <b>${p.original_location||''}</b><br>
-      <span style="color:#555">${p.district||''} · ${p.category||''}</span><br>
-      Confidence: ${p.geocode_confidence||'--'}<br>
-      <span style="color:#888;font-size:11px">${p.geocode_notes||''}</span>
+      <b>${esc(p.original_location||'')}</b><br>
+      <span style="color:#555">${esc(p.district||'')} · ${esc(p.category||'')}</span><br>
+      Confidence: ${esc(p.geocode_confidence||'--')}<br>
+      <span style="color:#888;font-size:11px">${esc(p.geocode_notes||'')}</span>
     </div>`,{maxWidth:280});
     climateLayer.addLayer(marker);
   });
@@ -632,7 +636,7 @@ async function refreshAll(){
   $('refreshBtn').disabled=true;
   $('statusLine').innerHTML='<span class="spinner"></span>Refreshing…';
   const tasks = [
-    fetchGauges().then(async d=>{gauges=d;await fetchHourlyRain(gauges);lsSet('gauges',{t:Date.now(),d});renderGauges();}).catch(e=>{console.warn(e);const c=lsGet('gauges');if(c){gauges=c.d;renderGauges();toast('Gauge fetch failed — showing cached');}else {$('gaugeList').innerHTML='<div class="empty">Gauge fetch failed: '+String(e).slice(0,120)+'</div>';}}),
+    fetchGauges().then(async d=>{gauges=d;renderGauges();await fetchHourlyRain(gauges);lsSet('gauges',{t:Date.now(),d});renderGauges();}).catch(e=>{console.warn(e);const c=lsGet('gauges');if(c){gauges=c.d;renderGauges();toast('Gauge fetch failed — showing cached');}else {$('gaugeList').innerHTML='<div class="empty">Gauge fetch failed: '+esc(String(e).slice(0,120))+'</div>';}}),
     fetchWarnings().then(d=>{warnings=d;lsSet('warnings',{t:Date.now(),d});renderWarnings();}).catch(e=>{console.warn(e);const c=lsGet('warnings');if(c){warnings=c.d;renderWarnings();}}),
   ];
   WIND_LOCS.forEach(loc=>{
