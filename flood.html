@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malaysia Live Flood Map & Terrain</title>
+<meta name="description" content="Single-file live flood map and terrain viewer for Malaysia. JPS river gauges, wind and rain from Open-Meteo, MET Malaysia warnings. Auto-refresh.">
+<meta name="theme-color" content="#070b10">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b10'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='%2338bdf8'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#070b10;--card:#0e151d;--panel:#14202b;--line:#1c2a38;--line2:#2a3d4f;--txt:#e6eef6;--dim:#8598aa;--dim2:#6d8093;--cool:#38bdf8;--grn:#22c55e;--warn:#fbbf24;--danger:#f87171;--alert:#fb923c;--violet:#a78bfa;--mono:'Cascadia Mono',ui-monospace,'SF Mono',Consolas,monospace;--sans:'Segoe UI',system-ui,sans-serif;--shadow:0 10px 30px rgba(0,0,0,.35)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px;overflow:hidden}
+:focus-visible{outline:2px solid var(--cool);outline-offset:2px;border-radius:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--cool);text-decoration:none}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(7,11,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{padding:8px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-mark{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:900 1rem var(--mono);color:#06121c;background:linear-gradient(135deg,#38bdf8,#a78bfa);box-shadow:0 0 14px rgba(56,189,248,.35);flex-shrink:0}
+.brand-txt b{font-size:.9rem;letter-spacing:.2px;display:block}
+.brand-txt small{font-size:.6rem;color:var(--dim);font-family:var(--mono);letter-spacing:.4px}
+.tb-stats{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tb-chip{display:inline-flex;align-items:center;gap:5px;font:600 .62rem var(--mono);letter-spacing:.3px;color:var(--dim);border:1px solid var(--line2);background:var(--card);border-radius:99px;padding:4px 9px;white-space:nowrap}
+.tb-chip b{color:var(--txt)}
+.tb-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 2s infinite}
+.tb-dot.static{background:#38bdf8;box-shadow:none;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 6px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.tb-clock{font:700 .72rem var(--mono);color:var(--cool);letter-spacing:.5px;padding:4px 9px;border:1px solid rgba(56,189,248,.35);border-radius:99px;background:rgba(56,189,248,.08);white-space:nowrap}
+.btn{padding:4px 10px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--dim);font:600 .62rem var(--mono);letter-spacing:.3px;transition:.2s}
+.btn:hover{color:var(--txt);border-color:var(--cool)}
+.btn.primary{background:var(--cool);color:#06121c;border-color:transparent;font-weight:700}
+select.interval{padding:4px 8px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 .62rem var(--mono)}
+
+.legend-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px;border-top:1px solid var(--line);background:rgba(14,21,29,.6);font:600 .62rem var(--mono);color:var(--dim)}
+.legend-item{display:inline-flex;align-items:center;gap:5px}
+.legend-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.2)}
+.legend-dot.normal{background:#22c55e}.legend-dot.alert{background:#fbbf24}.legend-dot.warning{background:#fb923c}.legend-dot.danger{background:#f87171}
+
+.app{display:grid;grid-template-columns:1fr 380px;gap:0;height:calc(100vh - 92px);overflow:hidden}
+@media(max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:1fr auto;height:calc(100vh - 92px)}.side{max-height:42vh;overflow-y:auto}}
+.map-wrap{position:relative;overflow:hidden}
+#map{width:100%;height:100%}
+.side{background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+@media(max-width:900px){.side{border-left:none;border-top:1px solid var(--line)}}
+.card{background:linear-gradient(160deg,var(--card),var(--card));border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h3{font-size:.85rem;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.card h3 .ico{font-size:.9rem}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.stat .n{font:800 1.3rem var(--mono);line-height:1}
+.stat .l{font:600 .58rem var(--mono);color:var(--dim);margin-top:2px;letter-spacing:.3px;text-transform:uppercase}
+.stat.normal .n{color:#22c55e}.stat.alert .n{color:#fbbf24}.stat.warning .n{color:#fb923c}.stat.danger .n{color:#f87171}
+.gauge-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.gauge{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim2);border-radius:8px;padding:8px;font-size:.75rem}
+.gauge.normal{border-left-color:#22c55e}.gauge.alert{border-left-color:#fbbf24}.gauge.warning{border-left-color:#fb923c}.gauge.danger{border-left-color:#f87171}.gauge.rising{border-left-color:#a78bfa;background:linear-gradient(160deg,#1b2434,#241a33)}
+.rising-head{font:700 .66rem var(--mono);letter-spacing:.4px;color:var(--violet);padding:2px 2px 0;text-transform:uppercase}
+.gauge .name{font-weight:700;font-size:.8rem;margin-bottom:2px}
+.gauge[data-idx]{cursor:pointer}.gauge[data-idx]:hover{border-color:var(--line2);filter:brightness(1.12)}
+.gauge .meta{color:var(--dim);font-size:.68rem;line-height:1.4}
+.gauge .lvl{font:800 .7rem var(--mono);float:right}
+.warn-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+.warn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.72rem}
+.warn .title{font-weight:700;font-size:.78rem;margin-bottom:3px;color:var(--warn)}
+.warn .meta{color:var(--dim);font-size:.66rem}
+.warn .text{color:var(--dim);margin-top:4px;line-height:1.4;max-height:60px;overflow:hidden}
+
+.wind-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.wind{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.7rem;display:flex;align-items:center;gap:8px}
+.wind .arrow{font-size:1.4rem;line-height:1;color:var(--cool);transition:transform .4s;display:inline-block}
+.wind .info{flex:1;min-width:0}
+.wind .loc{font-weight:700;font-size:.78rem;margin-bottom:1px}
+.wind .row{color:var(--dim);font-size:.66rem;line-height:1.35}
+.wind .row b{color:var(--txt)}
+
+.note{font-size:.68rem;color:var(--dim);line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.note b{color:var(--txt)}
+.status-line{font:600 .62rem var(--mono);color:var(--dim);padding:4px 0;text-align:center}
+.empty{color:var(--dim);font-size:.75rem;text-align:center;padding:12px}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid var(--line2);border-top-color:var(--cool);border-radius:50%;animation:spin 1s linear infinite;vertical-align:middle;margin-right:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line2);border-radius:99px;padding:8px 16px;font:600 .7rem var(--mono);color:var(--txt);z-index:100;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:640px){
+  .brand-txt small{display:none}
+  .tb-stats .tb-chip{display:none}
+  .wind-grid{grid-template-columns:1fr}
+}
+.date-badge{font:700 .62rem var(--mono);color:var(--warn);border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);border-radius:99px;padding:4px 9px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">F</span>
+      <span class="brand-txt"><b>Malaysia Live Flood Map</b><small>Terrain + JPS gauges + wind/rain + warnings · single file</small></span>
+    </div>
+    <div class="tb-stats">
+      <span class="tb-chip" title="Page refreshes on a schedule. River-gauge data is historical; see the data date."><i class="tb-dot static" aria-hidden="true"></i>Auto-refresh</span>
+      <span class="tb-chip" id="tbGauges">0 gauges</span>
+      <span class="tb-chip" id="tbDanger">0 danger</span>
+      <span class="date-badge" id="tbDate">Data: --</span>
+      <span class="tb-clock" id="tbClock">--:--:--</span>
+      <button type="button" class="btn primary" id="refreshBtn">↻ Refresh</button>
+    </div>
+  </div>
+  <div class="legend-bar">
+    <span class="legend-item"><span class="legend-dot alert"></span>Alert</span>
+    <span class="legend-item"><span class="legend-dot danger"></span>Danger</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span>Heavy rain, level normal</span>
+    <span class="legend-item" style="color:var(--dim2)">Map shows Alert, Danger &amp; heavy-rain gauges only</span>
+    <span style="margin-left:auto;display:flex;align-items:center;gap:6px">
+      <label for="interval" style="color:var(--dim)">Auto-refresh</label>
+      <select id="interval" class="interval">
+        <option value="900000">15 min</option>
+        <option value="1800000">30 min</option>
+        <option value="3600000" selected>1 hour</option>
+        <option value="7200000">2 hours</option>
+        <option value="0">Manual only</option>
+      </select>
+      <span id="countdown" style="color:var(--cool);min-width:60px;text-align:right">--:--</span>
+    </span>
+    <span style="display:flex;align-items:center;gap:6px">
+      <label for="basemap">Basemap</label>
+      <select id="basemap" class="interval">
+        <option value="topo">Terrain (OpenTopoMap)</option>
+        <option value="osm">Street (OSM)</option>
+        <option value="esri">Street (Esri)</option>
+      </select>
+    </span>
+    <span style="display:flex;align-items:center;gap:6px">
+      <label for="proxyUrl">JPS proxy</label>
+      <input id="proxyUrl" type="text" value="http://127.0.0.1:8899/jps" style="padding:4px 8px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 .62rem var(--mono);width:230px">
+    </span>
+    <span style="display:flex;align-items:center;gap:6px">
+      <input id="climateToggle" type="checkbox" style="accent-color:var(--warn)">
+      <label for="climateToggle" style="color:var(--dim)">Flood-prone (Selangor)</label>
+    </span>
+    <span style="display:flex;align-items:center;gap:6px">
+      <input id="rainToggle" type="checkbox" style="accent-color:var(--cool)">
+      <label for="rainToggle" style="color:var(--dim)">Rain stations (today)</label>
+      <span style="display:inline-flex;align-items:center;gap:3px;font-size:.58rem">
+        <i class="legend-dot" style="background:#64748b"></i>0
+        <i class="legend-dot" style="background:#38bdf8"></i>≤10
+        <i class="legend-dot" style="background:#34d399"></i>≤30
+        <i class="legend-dot" style="background:#fbbf24"></i>≤60
+        <i class="legend-dot" style="background:#f87171"></i>&gt;60 mm
+      </span>
+    </span>
+  </div>
+</header>
+
+<div class="app">
+  <div class="map-wrap"><div id="map"></div></div>
+  <aside class="side">
+    <div class="card">
+      <h3><span class="ico">📊</span>River Gauges (JPS)</h3>
+      <div class="stat-grid">
+        <div class="stat normal"><div class="n" id="stNormal">0</div><div class="l">Normal</div></div>
+        <div class="stat alert"><div class="n" id="stAlert">0</div><div class="l">Alert</div></div>
+        <div class="stat warning"><div class="n" id="stWarn">0</div><div class="l">Warning</div></div>
+        <div class="stat danger"><div class="n" id="stDanger">0</div><div class="l">Danger</div></div>
+      </div>
+      <input id="gaugeSearch" type="search" placeholder="Search station, district, state, basin…" aria-label="Search gauges" style="width:100%;padding:7px 10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:600 .72rem var(--mono)">
+      <div class="gauge-list" id="gaugeList"><div class="empty"><span class="spinner"></span>Loading gauges…</div></div>
+      <div class="note" style="margin-top:6px">Gauge data date: <b id="dataDate">--</b> · Source: <b id="dataSource">--</b></div>
+    </div>
+    <div class="card">
+      <h3><span class="ico">🌬️</span>Wind &amp; Rain (Open-Meteo)</h3>
+      <div class="wind-grid" id="windGrid"><div class="empty"><span class="spinner"></span>Loading weather…</div></div>
+      <div class="note" style="margin-top:6px">Live wind direction, speed and precipitation. Updates with the refresh interval.</div>
+    </div>
+    <div class="card">
+      <h3><span class="ico">⚠️</span>MET Malaysia Warnings</h3>
+      <div class="warn-list" id="warnList"><div class="empty"><span class="spinner"></span>Loading warnings…</div></div>
+    </div>
+    <div class="card">
+      <h3><span class="ico">ℹ️</span>Data Source &amp; Freshness</h3>
+      <div class="note">
+        <b>Live JPS (optional):</b> run <code>jps_proxy.py</code> (Python, port 8899) to scrape Public Infobanjir per-state tables; flood.html reads http://127.0.0.1:8899/jps when reachable, else falls back to api.data.gov.my.<br>
+        <b>Fallback:</b> api.data.gov.my/flood-warning (JPS data). This feed stopped updating on 23 Feb 2024, so river levels are historical when the proxy is off.<br>
+        <b>Wind/rain:</b> Open-Meteo (live, keyless, CORS open). Hourly rain per gauge comes from Open-Meteo hourly precipitation at the gauge's coordinates; "today" rain comes from the nearest JPS rainfall station matched by the proxy (distance shown), falling back to the district average.<br>
+        <b>Warnings:</b> MET Malaysia via api.data.gov.my (live).
+      </div>
+    </div>
+    <div class="status-line" id="statusLine">Ready.</div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2600)}
+function fmtTime(d){return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function rv(v){return v==null?'—':v}
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+const IND_COLOR = {NORMAL:'#22c55e',ALERT:'#fbbf24',WARNING:'#fb923c',DANGER:'#f87171'};
+const WIND_LOCS = [
+  {name:'Kuala Lumpur',lat:3.14,lon:101.69},
+  {name:'Penang',lat:5.41,lon:100.33},
+  {name:'Johor Bahru',lat:1.46,lon:103.76},
+  {name:'Kota Bharu',lat:6.13,lon:102.24},
+  {name:'Kuching',lat:1.55,lon:110.35},
+  {name:'Kota Kinabalu',lat:5.98,lon:116.07},
+  {name:'Ipoh',lat:4.60,lon:101.08},
+  {name:'Kuantan',lat:3.81,lon:103.33}
+];
+
+const map = L.map('map',{zoomControl:true}).setView([4.2,108.5],6);
+let baseLayer = null;
+function setBasemap(kind){
+  if(baseLayer) map.removeLayer(baseLayer);
+  if(kind==='topo'){
+    baseLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap (CC-BY-SA)'});
+  } else if(kind==='esri'){
+    baseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+  } else {
+    const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
+    let _oe=0;
+    osm.on('tileerror',()=>{
+      _oe++;
+      if(_oe>5 && map.hasLayer(osm)){
+        map.removeLayer(osm);
+        baseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+        baseLayer.addTo(map);
+      }
+    });
+    baseLayer = osm;
+  }
+  baseLayer.addTo(map);
+}
+setBasemap('topo');
+$('basemap').addEventListener('change',e=>setBasemap(e.target.value));
+
+const gaugeLayer = L.layerGroup().addTo(map);
+const climateLayer = L.layerGroup();
+const rainLayer = L.layerGroup();
+
+// Dashed link between a gauge and its nearest rain station, shown while either popup is open
+let linkLine = null;
+function showLink(g){
+  if(linkLine){ map.removeLayer(linkLine); linkLine = null; }
+  const r = g && g.nearest_rain_station;
+  if(!r || g.latitude==null || r.latitude==null) return;
+  linkLine = L.polyline([[g.latitude,g.longitude],[r.latitude,r.longitude]], {color:'#38bdf8', weight:2, dashArray:'6 6', opacity:.9, interactive:false}).addTo(map);
+}
+map.on('popupclose', ()=>{ if(linkLine){ map.removeLayer(linkLine); linkLine=null; } });
+
+// Rising-risk flag: river level still NORMAL but rain already heavy (>=11 mm last hour
+// or >=30 mm / 3h, using hourly model rain or observed 1h rain).
+function isRisingRisk(g){
+  if((g.water_level_indicator||'NORMAL')!=='NORMAL') return false;
+  // take the higher of observed 1h rain and model hourly rain — either source can flag it
+  const h1 = Math.max(g.rainfall_hourly ? g.rainfall_hourly.h1 : -1, g.rainfall_latest_1hr!=null ? g.rainfall_latest_1hr : -1);
+  const h3 = g.rainfall_hourly ? g.rainfall_hourly.h3 : null;
+  return h1>=11 || (h3!=null && h3>=30);
+}
+function rainChart(series){
+  if(!series || !series.length) return '';
+  const max = Math.max(...series.map(s=>s.mm), 1);
+  const bars = series.map(s=>{
+    const pct = Math.max(4, Math.round(s.mm/max*100));
+    return `<div title="${s.t.slice(11)} — ${s.mm} mm" style="flex:1;height:${pct}%;min-height:2px;background:${s.mm>0?'#38bdf8':'#2a3d4f'};border-radius:1px 1px 0 0"></div>`;
+  }).join('');
+  return `<div style="margin:4px 0 2px"><div style="display:flex;align-items:flex-end;gap:2px;height:38px">${bars}</div>`
+    + `<div style="display:flex;justify-content:space-between;color:#888;font-size:10px"><span>${series[0].t.slice(11)}</span><span>mm/hour</span><span>${series[series.length-1].t.slice(11)}</span></div></div>`;
+}
+function gaugeMarker(g){
+  const c = isRisingRisk(g) ? '#a78bfa' : (IND_COLOR[g.water_level_indicator] || '#8598aa');
+  const marker = L.circleMarker([g.latitude,g.longitude],{radius:7,fillColor:c,color:'#070b10',weight:1.5,fillOpacity:.9,opacity:1})
+    .bindPopup(`<div style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.4">
+      <b>${g.station_name}</b><br>
+      <span style="color:#555">${g.main_basin||''} · ${g.district}, ${g.state}</span><br>
+      <b style="color:${IND_COLOR[g.water_level_indicator]}">${g.water_level_indicator}</b> · ${g.water_level_current} m${isRisingRisk(g)?' · <b style="color:#a78bfa">RISING RISK — heavy rain, level still normal</b>':''}<br>
+      Normal ${g.water_level_normal_level} · Alert ${g.water_level_alert_level} · Warning ${g.water_level_warning_level} · Danger ${g.water_level_danger_level}<br>
+      Trend: ${g.water_level_trend||'—'} · +${g.water_level_increment} m<br>
+      Rain 1h: ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm<br>
+      ${g.nearest_rain_station?`Nearest rain station: <b>${g.nearest_rain_station.station_name}</b> (${g.nearest_rain_station.distance_km} km)<br>`:''}
+      ${g.rainfall_hourly?`Hourly rain (Open-Meteo): <b>${g.rainfall_hourly.h1} mm</b> last hour · ${g.rainfall_hourly.h3} mm / 3h · ${g.rainfall_hourly.h24} mm / 24h<br>${rainChart(g.rainfall_hourly.series)}`:''}
+      <span style="color:#888;font-size:11px">Updated ${g.water_level_update_datetime}</span>
+    </div>`,{maxWidth:280});
+  marker.on('popupopen', ()=>showLink(g));
+  return marker;
+}
+
+let gauges = [];
+let warnings = [];
+let windData = {};
+let lastFetch = 0;
+
+let gaugeSource = 'api.data.gov.my (historical)';
+async function fetchGauges(){
+  const proxyUrl = ($('proxyUrl').value||'').trim();
+  lsSet('proxyUrl', proxyUrl);
+  if(proxyUrl){
+    try {
+      const r = await fetch(proxyUrl, {cache:'no-store'});
+      if(r.ok){
+        const d = await r.json();
+        if(Array.isArray(d) && d.length){
+          gaugeSource = 'Live JPS (proxy)';
+          return d;
+        }
+      }
+    } catch(e){ console.warn('proxy unavailable', e); }
+  }
+  gaugeSource = 'api.data.gov.my (historical)';
+  const r = await fetch('https://api.data.gov.my/flood-warning/?limit=10000');
+  if(!r.ok) throw new Error('gauge HTTP '+r.status);
+  const data = await r.json();
+  return Array.isArray(data)?data:(data.data||[]);
+}
+async function fetchWarnings(){
+  const r = await fetch('https://api.data.gov.my/weather/warning/?limit=50');
+  if(!r.ok) throw new Error('warn HTTP '+r.status);
+  const data = await r.json();
+  return Array.isArray(data)?data:(data.data||[]);
+}
+// Hourly rain per gauge: Open-Meteo hourly precipitation at the gauge's coordinates
+// (model grid point nearest the gauge), batched 50 locations per request. Sets
+// g.rainfall_hourly = {h1, h3, h24, series:[{t,mm} last 12h]}.
+async function fetchHourlyRain(list){
+  const withCoords = list.filter(g=>g.latitude!=null && g.longitude!=null);
+  for(let i=0;i<withCoords.length;i+=50){
+    const batch = withCoords.slice(i,i+50);
+    const lats = batch.map(g=>g.latitude.toFixed(4)).join(',');
+    const lons = batch.map(g=>g.longitude.toFixed(4)).join(',');
+    // explicit MYT date range (yesterday -> today); past_hours proved unreliable with multi-location
+    const myt = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kuala_Lumpur'});
+    const yest = new Date(new Date(myt+'T00:00:00Z').getTime()-86400000).toISOString().slice(0,10);
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&hourly=precipitation&start_date=${yest}&end_date=${myt}&timezone=Asia%2FKuala_Lumpur`;
+    try {
+      // Open-Meteo rate-limits bursts (HTTP 429): retry with backoff (1s,2s,4s,8s,15s),
+      // honoring Retry-After when sent, and pause between batches
+      let d = null, retryAfterMs = 0;
+      for(let attempt=0; attempt<6 && !d; attempt++){
+        if(attempt>0) await new Promise(res=>setTimeout(res, Math.max(retryAfterMs, Math.min(15000, 1000*Math.pow(2,attempt-1)))));
+        retryAfterMs = 0;
+        let r = null;
+        try { r = await fetch(url); } catch(e){ console.warn('hourly rain fetch failed', e); }
+        if(r && r.ok){ d = await r.json(); break; }
+        if(r && r.status!==429 && r.status<500) break; // non-retryable
+        if(r){
+          const ra = parseFloat(r.headers.get('Retry-After'));
+          if(ra>0) retryAfterMs = ra*1000;
+          console.warn(`hourly rain batch HTTP ${r.status}, retrying…`);
+        }
+      }
+      if(!d) continue;
+      if(!Array.isArray(d)) d = [d];
+      batch.forEach((g,j)=>{
+        const h = d[j] && d[j].hourly;
+        if(!h || !h.time || !h.precipitation) return;
+        const vals = h.precipitation.map(v=>v==null?0:v);
+        // hourly times are Asia/Kuala_Lumpur naive; cut off at the last completed hour (MYT)
+        const now = Date.now();
+        let cut = vals.length;
+        for(let k=0;k<h.time.length;k++){ if(new Date(h.time[k]+'+08:00').getTime() > now){ cut = k; break; } }
+        const upto = vals.slice(0,cut);
+        const sum = n => Math.round(upto.slice(-n).reduce((a,b)=>a+b,0)*10)/10;
+        const start = Math.max(0, cut-12);
+        g.rainfall_hourly = {
+          h1: upto.length?upto[upto.length-1]:0,
+          h3: sum(3), h24: sum(24),
+          series: h.time.slice(start,cut).map((t,k)=>({t:t, mm: Math.round(upto[start+k]*10)/10}))
+        };
+        if(g.rainfall_latest_1hr==null) g.rainfall_latest_1hr = g.rainfall_hourly.h1;
+      });
+    } catch(e){ console.warn('hourly rain batch failed', e); }
+    if(i+50 < withCoords.length) await new Promise(res=>setTimeout(res, 800));
+  }
+}
+async function fetchWind(loc){
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Asia%2FKuala_Lumpur`;
+  const r = await fetch(url);
+  if(!r.ok) throw new Error(loc.name+' HTTP '+r.status);
+  const d = await r.json();
+  return d.current || {};
+}
+
+function renderGauges(){
+  gaugeLayer.clearLayers();
+  const counts={NORMAL:0,ALERT:0,WARNING:0,DANGER:0};
+  gauges.forEach(g=>{
+    const ind=g.water_level_indicator||'NORMAL';
+    if(counts[ind]==null) counts[ind]=0;
+    counts[ind]++;
+    const showOnMap = g.water_level_indicator==='ALERT' || g.water_level_indicator==='DANGER' || isRisingRisk(g);
+    if(showOnMap && g.latitude!=null && g.longitude!=null) gaugeLayer.addLayer(gaugeMarker(g));
+  });
+  $('stNormal').textContent=counts.NORMAL||0;
+  $('stAlert').textContent=counts.ALERT||0;
+  $('stWarn').textContent=counts.WARNING||0;
+  $('stDanger').textContent=counts.DANGER||0;
+  $('tbGauges').innerHTML=(gauges.length)+' gauges';
+  $('tbDanger').innerHTML=(counts.DANGER||0)+' danger';
+
+  // data date = most recent update among gauges
+  const dates = gauges.map(g=>g.water_level_update_datetime).filter(Boolean).sort();
+  const latest = dates.length?dates[dates.length-1]:'--';
+  $('dataDate').textContent = latest;
+  const live = gaugeSource.startsWith('Live');
+  $('tbDate').textContent = (live?'Gauge data (live): ':'Gauge data (historical): ')+(latest?latest.slice(0,10):'--');
+  $('dataSource').textContent = gaugeSource;
+
+  renderGaugeList();
+}
+
+function renderGaugeList(){
+  const q = (($('gaugeSearch').value||'').trim().toLowerCase());
+  const order={DANGER:0,WARNING:1,ALERT:2,NORMAL:3};
+  const sorted=[...gauges].sort((a,b)=>(order[a.water_level_indicator]??4)-(order[b.water_level_indicator]??4)|| (b.water_level_current-a.water_level_current));
+  const active=sorted.filter(g=>g.water_level_indicator&&g.water_level_indicator!=='NORMAL').slice(0,60);
+  const matches = g => !q || [g.station_name,g.district,g.state,g.main_basin,g.sub_basin].some(v=>(v||'').toLowerCase().includes(q));
+  const list = q ? gauges.filter(matches).slice(0,60) : (active.length?active:sorted.slice(0,20));
+  const gaugeCard = g=>{
+    const rising = isRisingRisk(g);
+    const ind = rising ? 'rising' : (g.water_level_indicator||'NORMAL').toLowerCase();
+    return `<div class="gauge ${ind}" data-idx="${gauges.indexOf(g)}" title="Show on map">
+      <span class="lvl" style="color:${rising?'#a78bfa':IND_COLOR[g.water_level_indicator]}">${rising?'RISING RISK':g.water_level_indicator}</span>
+      <div class="name">${g.station_name}</div>
+      <div class="meta">${g.main_basin||g.sub_basin||''} · ${g.district}, ${g.state}<br>
+      Level ${g.water_level_current} m (danger ${g.water_level_danger_level}) · trend ${g.water_level_trend||'—'}<br>
+      Rain 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.rainfall_hourly?` · 3h ${g.rainfall_hourly.h3} · 24h ${g.rainfall_hourly.h24} mm`:''}${g.nearest_rain_station?`<br>Nearest rain: ${g.nearest_rain_station.station_name} (${g.nearest_rain_station.distance_km} km)`:''} · ${g.water_level_update_datetime}</div>
+    </div>`;
+  };
+  const h1of = g => Math.max(g.rainfall_hourly?g.rainfall_hourly.h1:-1, g.rainfall_latest_1hr!=null?g.rainfall_latest_1hr:-1);
+  const risingList = q ? [] : gauges.filter(isRisingRisk).sort((a,b)=>h1of(b)-h1of(a));
+  $('gaugeList').innerHTML =
+    (risingList.length ? `<div class="rising-head">⚠ Heavy rain — level still normal (${risingList.length})</div>` + risingList.map(gaugeCard).join('') : '')
+    + list.filter(g=>!isRisingRisk(g)).map(gaugeCard).join('')
+    || `<div class="empty">${q ? 'No gauges match “'+q+'”' : 'No active flood alerts.'}</div>`;
+  if($('rainToggle').checked) renderRainStations();
+}
+
+function renderWarnings(){
+  if(!warnings.length){$('warnList').innerHTML='<div class="empty">No active MET warnings.</div>';return}
+  $('warnList').innerHTML = warnings.map(w=>{
+    const title = w.warning_issue&&w.warning_issue.title_en ? w.warning_issue.title_en : (w.heading_en||'Weather Warning');
+    const issued = w.warning_issue&&w.warning_issue.issued ? w.warning_issue.issued : '';
+    const text = (w.text_en||'').slice(0,260);
+    return `<div class="warn">
+      <div class="title">${title}</div>
+      <div class="meta">Valid ${w.valid_from} → ${w.valid_to}${issued?' · issued '+issued:''}</div>
+      <div class="text">${text}${text.length>=260?'…':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function windArrow(deg){ // deg = direction wind comes FROM; arrow points where it blows
+  const blow = (deg+180)%360;
+  return `<span class="arrow" style="transform:rotate(${blow}deg)">↑</span>`;
+}
+function renderWind(){
+  const grid=$('windGrid');
+  grid.innerHTML = WIND_LOCS.map(loc=>{
+    const w=windData[loc.name];
+    if(!w){return `<div class="wind"><div class="arrow">…</div><div class="info"><div class="loc">${loc.name}</div><div class="row">no data</div></div></div>`;}
+    const dir = w.wind_direction_10m!=null?Math.round(w.wind_direction_10m):0;
+    const spd = w.wind_speed_10m!=null?w.wind_speed_10m.toFixed(1):'--';
+    const gust = w.wind_gusts_10m!=null?w.wind_gusts_10m.toFixed(1):'--';
+    const prec = w.precipitation!=null?w.precipitation.toFixed(1):'0.0';
+    const temp = w.temperature_2m!=null?w.temperature_2m.toFixed(1):'--';
+    const compass = ['N','NE','E','SE','S','SW','W','NW'][Math.round(dir/45)%8];
+    return `<div class="wind">
+      ${windArrow(dir)}
+      <div class="info">
+        <div class="loc">${loc.name}</div>
+        <div class="row"><b>Wind</b> ${spd} km/h (gust ${gust}) from ${dir}° ${compass}</div>
+        <div class="row"><b>Rain</b> ${prec} mm · <b>Temp</b> ${temp}°C</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Rain stations: the nearest-station match attached to each gauge, deduped by name+coords.
+// Dot color = today's rainfall at that station (via its matched gauge).
+function rainColor(mm){
+  if(mm==null || mm<=0) return '#64748b';
+  if(mm<=10) return '#38bdf8';
+  if(mm<=30) return '#34d399';
+  if(mm<=60) return '#fbbf24';
+  return '#f87171';
+}
+function renderRainStations(){
+  rainLayer.clearLayers();
+  const seen = new Map();
+  gauges.forEach(g=>{
+    const r = g.nearest_rain_station;
+    if(!r || r.latitude==null) return;
+    const key = r.station_name+'|'+r.latitude+','+r.longitude;
+    if(!seen.has(key)) seen.set(key, {r:r, gauge:g});
+    else if(r.distance_km < seen.get(key).r.distance_km) seen.get(key).gauge = g;
+  });
+  seen.forEach(({r,gauge})=>{
+    const m = L.circleMarker([r.latitude, r.longitude], {radius:4, fillColor:rainColor(gauge.rainfall_total_today), color:'#070b10', weight:1, fillOpacity:.95, opacity:1});
+    m.bindPopup(`<div style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.4">
+      <b style="color:#0284c7">🌧 ${r.station_name}</b><br>
+      <span style="color:#555">${r.district||''} rainfall station</span><br>
+      Rain today: ${rv(gauge.rainfall_total_today)} mm${gauge.rainfall_latest_1hr!=null?` · last hour ${gauge.rainfall_latest_1hr} mm`:''}<br>
+      Matched gauge: <b>${gauge.station_name}</b> (${r.distance_km} km)<br>
+      <span style="color:#0284c7;font-size:11px">Click the marker to fly to its gauge</span><br>
+      <span style="color:#888;font-size:11px">Rain updated ${gauge.rainfall_updated||'—'}</span>
+    </div>`, {maxWidth:280});
+    m.on('click', ()=>flyToGauge(gauge));
+    m.on('popupopen', ()=>showLink(gauge));
+    rainLayer.addLayer(m);
+  });
+}
+function toggleRainStations(){
+  const on = $('rainToggle').checked;
+  lsSet('rainToggle', on);
+  if(on){ renderRainStations(); rainLayer.addTo(map); }
+  else map.removeLayer(rainLayer);
+}
+
+let climateData = null;
+async function fetchClimate(){
+  const proxyBase = ($('proxyUrl').value||'').trim().replace(/\/jps\/?$/,'');
+  if(!proxyBase) throw new Error('no proxy');
+  const r = await fetch(proxyBase+'/climaterisk', {cache:'no-store'});
+  if(!r.ok) throw new Error('climate HTTP '+r.status);
+  return r.json();
+}
+function renderClimate(data){
+  climateLayer.clearLayers();
+  if(!data||!data.features) return;
+  data.features.forEach(f=>{
+    const p=f.properties||{};
+    const coords=f.geometry&&f.geometry.coordinates;
+    if(!coords) return;
+    const lat=coords[1], lon=coords[0];
+    const marker = L.circleMarker([lat,lon],{radius:4,fillColor:'#f97316',color:'#070b10',weight:1,fillOpacity:.8,opacity:1});
+    marker.bindPopup(`<div style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.4">
+      <b>${p.original_location||''}</b><br>
+      <span style="color:#555">${p.district||''} · ${p.category||''}</span><br>
+      Confidence: ${p.geocode_confidence||'--'}<br>
+      <span style="color:#888;font-size:11px">${p.geocode_notes||''}</span>
+    </div>`,{maxWidth:280});
+    climateLayer.addLayer(marker);
+  });
+}
+async function toggleClimate(){
+  const on = $('climateToggle').checked;
+  lsSet('climateToggle', on);
+  if(on){
+    if(!climateData){
+      try { climateData = await fetchClimate(); }
+      catch(e){ console.warn(e); $('climateToggle').checked=false; lsSet('climateToggle',false); toast('Climate layer unavailable (proxy needed)'); return; }
+    }
+    renderClimate(climateData);
+    climateLayer.addTo(map);
+  } else {
+    map.removeLayer(climateLayer);
+  }
+}
+let refreshing=false;
+async function refreshAll(){
+  if(refreshing) return;
+  refreshing=true;
+  $('refreshBtn').disabled=true;
+  $('statusLine').innerHTML='<span class="spinner"></span>Refreshing…';
+  const tasks = [
+    fetchGauges().then(async d=>{gauges=d;await fetchHourlyRain(gauges);lsSet('gauges',{t:Date.now(),d});renderGauges();}).catch(e=>{console.warn(e);const c=lsGet('gauges');if(c){gauges=c.d;renderGauges();toast('Gauge fetch failed — showing cached');}else {$('gaugeList').innerHTML='<div class="empty">Gauge fetch failed: '+String(e).slice(0,120)+'</div>';}}),
+    fetchWarnings().then(d=>{warnings=d;lsSet('warnings',{t:Date.now(),d});renderWarnings();}).catch(e=>{console.warn(e);const c=lsGet('warnings');if(c){warnings=c.d;renderWarnings();}}),
+  ];
+  WIND_LOCS.forEach(loc=>{
+    tasks.push(fetchWind(loc).then(d=>{windData[loc.name]=d;}).catch(e=>console.warn(e,loc.name)));
+  });
+  await Promise.allSettled(tasks);
+  renderWind();
+  lastFetch=Date.now();
+  lsSet('wind',{t:Date.now(),d:windData});
+  refreshing=false;
+  $('refreshBtn').disabled=false;
+  $('statusLine').textContent=`Last update ${fmtTime(new Date(lastFetch))} · ${gauges.length} gauges · ${warnings.length} warnings · ${Object.keys(windData).length} wind stations`;
+  toast('Updated '+fmtTime(new Date(lastFetch)));
+  resetCountdown();
+}
+
+let countdownTimer=null;
+function msToMMSS(ms){if(ms<=0)return'00:00';const m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function resetCountdown(){
+  if(countdownTimer) clearInterval(countdownTimer);
+  const iv=parseInt($('interval').value,10);
+  if(!iv){$('countdown').textContent='manual';return}
+  let remaining=iv;
+  $('countdown').textContent=msToMMSS(remaining);
+  countdownTimer=setInterval(()=>{
+    remaining-=1000;
+    if(remaining<=0){remaining=iv;$('countdown').textContent='00:00';clearInterval(countdownTimer);refreshAll();}
+    else $('countdown').textContent=msToMMSS(remaining);
+  },1000);
+}
+$('interval').addEventListener('change',()=>{resetCountdown();toast('Interval updated');});
+$('gaugeSearch').addEventListener('input',()=>renderGaugeList());
+let flyMarker = null;
+function flyToGauge(g){
+  if(g.latitude==null || g.longitude==null){ toast('No coordinates for '+g.station_name); return; }
+  map.flyTo([g.latitude,g.longitude], Math.max(map.getZoom(),11), {duration:1.1});
+  if(flyMarker){ map.removeLayer(flyMarker); flyMarker=null; }
+  flyMarker = gaugeMarker(g);
+  flyMarker.addTo(map);
+  setTimeout(()=>{ if(flyMarker) flyMarker.openPopup(); }, 900);
+}
+$('gaugeList').addEventListener('click',e=>{
+  const card = e.target.closest('.gauge[data-idx]');
+  if(!card) return;
+  const g = gauges[+card.dataset.idx];
+  if(g) flyToGauge(g);
+});
+
+setInterval(()=>{$('tbClock').textContent=fmtTime(new Date())},1000);
+
+// load cached
+const cg=lsGet('gauges');if(cg){gauges=cg.d;renderGauges();}
+const cw=lsGet('warnings');if(cw){warnings=cw.d;renderWarnings();}
+const cwind=lsGet('wind');if(cwind){windData=cwind.d;renderWind();}
+const pu = lsGet('proxyUrl'); if(pu) $('proxyUrl').value = pu;
+const ct = lsGet('climateToggle'); if(ct) $('climateToggle').checked = true;
+$('climateToggle').addEventListener('change', toggleClimate);
+if($('climateToggle').checked) toggleClimate();
+const rt = lsGet('rainToggle'); if(rt) $('rainToggle').checked = true;
+$('rainToggle').addEventListener('change', toggleRainStations);
+if($('rainToggle').checked) toggleRainStations();
+$('refreshBtn').addEventListener('click',refreshAll);
+refreshAll();
+resetCountdown();
+</script>
+</body>
+</html>

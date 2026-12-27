@@ -1,0 +1,137 @@
+# Malaysia Live Flood Map
+
+**A single-file live flood map and terrain viewer for Malaysia — JPS river gauges, nearest-station rainfall, hourly rain, wind, and weather warnings on one page.**
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Single file](https://img.shields.io/badge/page-flood.html-blue)](flood.html)
+[![No build step](https://img.shields.io/badge/build-none-blue)](#run-the-page-only-historical-gauge-data)
+[![Data: JPS / Public Infobanjir](https://img.shields.io/badge/data-JPS%20live-0ea5e9)](#data-sources-and-freshness)
+
+![Map overview](docs/screenshots/01-map-overview.png)
+
+## What it is
+
+Malaysia Live Flood Map puts Malaysia's river flood situation on one terrain map. For every JPS river gauge it shows the current water level against its Normal / Alert / Warning / Danger thresholds, how much rain has fallen recently, and which rain gauge is nearest — measured, not guessed by district.
+
+It is built for answering three questions at a glance:
+
+1. **Where is flooding happening now?** Alert and Danger gauges are plotted on the map; the sidebar ranks every non-normal gauge first.
+2. **Where is it about to happen?** Gauges whose level is still NORMAL but whose rain is already heavy are flagged **RISING RISK** (violet) before the river responds.
+3. **How much rain, where?** Each gauge is matched to its nearest rainfall station, with observed daily rain, observed last-hour rain, and a 12-hour hourly rain chart per gauge.
+
+## Features
+
+- **Live JPS river gauges** — water level, indicator (Normal / Alert / Warning / Danger), thresholds, trend, and last-update time for ~620 gauges nationwide, scraped live from Public Infobanjir by the included proxy.
+- **Rising-risk flags** — gauges still at NORMAL but with heavy rain (≥11 mm in the last hour or ≥30 mm in 3 hours, from the higher of observed station rain and Open-Meteo hourly rain) get violet markers, a dedicated sidebar section, and a note in the popup — before the level rises.
+- **Nearest rain station matching** — every gauge is matched to its nearest JPS rainfall station by distance (haversine). The popup and sidebar show the station name and distance; opening either popup draws a dashed link line between gauge and station on the map.
+- **Rain-station map layer** — toggleable layer of ~420 rain-station markers, colored by today's rainfall (grey 0 · sky ≤10 · green ≤30 · amber ≤60 · red >60 mm). Clicking a rain marker flies to its matched river gauge.
+- **Hourly rain per gauge** — Open-Meteo hourly precipitation at each gauge's coordinates: last-hour, 3 h and 24 h totals in the list, and a 12-hour bar chart with per-hour values in the popup. Batches retry with exponential backoff on rate limits.
+- **Observed rain from the nearest station** — today's total, last-hour rain (`cum_hourly`), update time, and a 7-day daily series, attached from the matched station's own reading.
+- **Gauge search** — filter all gauges by station name, district, state, or basin. Clicking a card flies the map to that gauge and opens its popup.
+- **Wind & rain (Open-Meteo)** — live wind direction/speed/gusts, precipitation, and temperature for 8 Malaysian cities.
+- **MET Malaysia warnings** — current weather warnings with validity windows.
+- **Terrain basemap** — OpenTopoMap by default (SRTM/Copernicus terrain), with OSM and Esri street fallbacks.
+- **Selangor flood-prone layer** — optional Climaterisk points layer for Selangor (via the proxy).
+- **Auto-refresh** — 15 min / 30 min / 1 h (default) / 2 h / manual, with countdown; last-good data is cached in `localStorage` so a failed refresh never blanks the page.
+- **Phone layout** — the sidebar stacks below the map on narrow screens.
+
+![Gauge popup with hourly rain chart](docs/screenshots/02-gauge-popup.png)
+
+## How the matching works
+
+1. The proxy scrapes Public Infobanjir's per-state water-level and rainfall tables for all 16 states.
+2. Station coordinates come primarily from Public Infobanjir's own `latestreadings.json` (~2,700 stations with coordinates, live), falling back to the data.gov.my flood-warning feed. Scraped rain stations are matched to coordinates by exact name, then station ID, then fuzzy name within the same state.
+3. Each river gauge is then attached to its **nearest rainfall station by distance**, and inherits that station's observed rain (today, last hour, 7-day series). Gauges without coordinates fall back to their district's average rainfall.
+4. The page adds Open-Meteo **hourly** precipitation at each gauge's coordinates (batched 50 locations per request, with retry-on-429 backoff), shown as 1 h / 3 h / 24 h totals and a 12-hour chart.
+
+In a live test (Selangor + KL): 80 of 110 scraped rain stations matched to coordinates, and 85 of 100 sampled gauges matched to a nearest station, typically 0–2 km away. Nationwide, ~586 of ~620 gauges have coordinates and a nearest station.
+
+## Run the page only (historical gauge data)
+
+Open `flood.html` in any browser. No build step, no server, no dependencies beyond internet access for the map tiles and APIs.
+
+- River gauges come from `api.data.gov.my/flood-warning`, which stopped updating on 23 Feb 2024 — levels are **historical** in this mode.
+- Wind, rain, warnings, and the hourly rain charts are live.
+
+## Run with live JPS river gauges (recommended)
+
+Requirements: **Python 3.10+** — [python.org downloads](https://www.python.org/downloads/) (on Windows, tick "Add python.exe to PATH" during install). No packages to install; the proxy uses only the standard library.
+
+1. Open a terminal in this folder and start the proxy:
+
+   ```bash
+   python jps_proxy.py
+   ```
+
+   On Windows you can also double-click through PowerShell:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\start_jps_proxy.ps1
+   ```
+
+   It listens on `http://127.0.0.1:8899/jps`, scrapes all 16 states from Public Infobanjir (cached 5 minutes), and prints progress per state. Leave it running; `Ctrl+C` stops it.
+
+2. Serve or open the page. Because the page calls the proxy at `127.0.0.1:8899`, serving it over HTTP from the same machine works best:
+
+   ```bash
+   python -m http.server 8765
+   ```
+
+   Then open `http://127.0.0.1:8765/flood.html` in a browser.
+
+   Opening `flood.html` directly as a file also works in a normal desktop browser — the page reads the proxy URL from the "JPS proxy" field (default `http://127.0.0.1:8899/jps`) and shows gauges as "live" when reachable, otherwise it falls back to the historical feed. (Some in-app preview browsers block the Leaflet CDN under their content-security policy; a real browser tab or the HTTP server above avoids that.)
+
+3. First load takes a little longer: the initial scrape of 16 states plus hourly rain for ~600 gauges runs in batches with rate-limit backoff. After that the page auto-refreshes on its interval (default 1 hour; change it in the Auto-refresh dropdown).
+
+Optional: change the proxy URL in the page if you run `jps_proxy.py` on another host/port. The optional Selangor flood-prone layer is served by the same proxy at `/climaterisk`.
+
+## Project layout
+
+```
+malaysia-flood-map/
+  flood.html                 the whole page (one file): map, sidebar, charts
+  jps_proxy.py               stdlib-only proxy: live JPS scrape + nearest-station matching
+  start_jps_proxy.ps1        Windows launcher for the proxy
+  docs/screenshots/          PNG captures of the current UI
+  LICENSE                    MIT
+  THIRD_PARTY_NOTICES.md     data/API/tiles credits
+  CHANGELOG.md
+  README.md                  this file
+```
+
+## Data sources and freshness
+
+| Layer | Source | Freshness |
+|---|---|---|
+| River levels (live mode) | Public Infobanjir (`publicinfobanjir.water.gov.my`), scraped per state by `jps_proxy.py` | Live; refreshed per station roughly hourly, proxy caches 5 min |
+| River levels (fallback) | `api.data.gov.my/flood-warning` | **Historical** — stopped 23 Feb 2024 |
+| Station coordinates | Public Infobanjir `latestreadings.json`, fallback data.gov.my feed | Live (latestreadings) |
+| Observed rainfall | Public Infobanjir rainfall tables + `latestreadings.json` (`cum_hourly`, `cum_daily`) | Live, per station update time shown in popups |
+| Hourly rain | Open-Meteo forecast API (keyless) | Live model precipitation, hourly |
+| Wind & temperature | Open-Meteo current weather | Live |
+| Weather warnings | MET Malaysia via `api.data.gov.my/weather/warning` | Live |
+| Terrain tiles | OpenTopoMap (SRTM/Copernicus), OSM, Esri | Static tiles |
+
+## Data and notes
+
+- Gauge counts, levels, and rain totals depend on the live feeds and change hour to hour; screenshots are point-in-time captures.
+- The map plots Alert, Danger, and rising-risk gauges; NORMAL gauges (with or without a rain-station match) appear in the sidebar/search and their popups via search → click.
+- Rising-risk thresholds (≥11 mm/h or ≥30 mm/3h) follow the JPS rainfall-intensity bands (Light 1–10, Moderate 11–30, Heavy >30 mm/h). They flag rain that warrants watching — they are not a flood forecast.
+- Not every scraped rain station has coordinates in either feed, and not every gauge does; those fall back to district-average rain in live mode. Matching is by name/ID/fuzzy-name within state, so a same-locality station may occasionally be matched — distances are shown so you can judge.
+- Open-Meteo hourly precipitation is model output at the grid point nearest each gauge, not a measurement at the gauge. Observed station rain (1h/today/daily) is shown alongside it.
+- Open-Meteo's free tier rate-limits bursts (HTTP 429); the page retries with backoff and the hourly values fill in on later refreshes if a batch is throttled.
+- Level "trend" and increment are only available from the historical feed; the live scrape shows current level against thresholds.
+- Cached data in `localStorage` (gauges, warnings, wind, settings) is per-browser and only used when a refresh fails.
+
+## Troubleshooting
+
+- **Gauges say "historical"** — the proxy isn't reachable. Start `python jps_proxy.py`, check the "JPS proxy" field points at it, and mind firewall prompts for Python.
+- **Map is blank but the sidebar loaded** — the tile CDN or Leaflet may be blocked (network, or an in-app preview with a restrictive CSP). Use the `python -m http.server 8765` route in a normal browser.
+- **Hourly rain missing on some gauges** — Open-Meteo rate-limited those batches; they refill on the next refresh. The observed station rain (1h/today) still shows.
+- **Proxy prints "feed fetch failed" / 429 at startup** — data.gov.my rate-limits back-to-back requests; the proxy retries and falls back to `latestreadings.json` coordinates, so the map still works with slightly fewer matched stations.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Copyright 2026 MoistMalone76.
+
+Data, tiles, and APIs are credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and remain under their respective terms.
