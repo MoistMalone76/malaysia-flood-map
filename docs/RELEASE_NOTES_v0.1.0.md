@@ -2,6 +2,10 @@
 
 First public release of the single-file live flood map and terrain viewer for Malaysia.
 
+> Historical release notes. The hosted page now uses an hourly `data/latest.json`
+> snapshot for live gauges and a `data/selangor-flood-prone.geojson` snapshot for
+> the optional Selangor layer; see the [current README](../README.md) for details.
+
 ## Highlights
 
 - **Live JPS river gauges** (~620 nationwide) scraped from Public Infobanjir by the included stdlib-only Python proxy, with a historical data.gov.my fallback when the proxy is off.
@@ -21,7 +25,7 @@ python -m http.server 8765               # terminal 2: serve the page
 # open http://127.0.0.1:8765/flood.html
 ```
 
-On Windows, `start_jps_proxy.ps1` launches the proxy. Opening `flood.html` directly also works (historical gauges without the proxy). A hosted demo with live weather/warnings and historical gauges is at https://moistmalone76.github.io/malaysia-flood-map/flood.html — live JPS gauges need the local proxy.
+On Windows, `start_jps_proxy.ps1` launches the proxy. Opening `flood.html` directly also works (historical gauges without the proxy). A hosted demo is at https://moistmalone76.github.io/malaysia-flood-map/flood.html — as of v0.1.0 it showed live weather/warnings with historical gauges; the current hosted page uses the hourly snapshot for live gauges (see the [current README](../README.md)).
 
 ## Assets
 

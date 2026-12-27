@@ -4,8 +4,11 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Single file](https://img.shields.io/badge/page-flood.html-blue)](flood.html)
-[![No build step](https://img.shields.io/badge/build-none-blue)](#run-the-page-only-historical-gauge-data)
+[![No build step](https://img.shields.io/badge/build-none-blue)](#run-the-page-only-no-local-proxy-needed)
 [![Data: JPS / Public Infobanjir](https://img.shields.io/badge/data-JPS%20live-0ea5e9)](#data-sources-and-freshness)
+
+**Open the live dashboard:** <https://moistmalone76.github.io/malaysia-flood-map/flood.html>
+· **Source:** <https://github.com/MoistMalone76/malaysia-flood-map>
 
 ![Map overview](docs/screenshots/01-map-overview.png)
 
@@ -21,12 +24,13 @@ It is built for answering three questions at a glance:
 
 ## Features
 
-- **Live JPS river gauges** — water level, indicator (Normal / Alert / Warning / Danger), thresholds, trend, and last-update time for ~620 gauges nationwide, scraped live from Public Infobanjir by the included proxy.
+- **Live JPS river gauges** — water level, indicator (Normal / Alert / Warning / Danger), thresholds, trend, and last-update time for ~620 gauges nationwide. The hosted page refreshes from `data/latest.json`, an hourly Public Infobanjir snapshot committed by GitHub Actions; run the included proxy for live scraped data.
+- **Hosted live mode** — because the hourly snapshot is served same-origin from GitHub Pages, the hosted dashboard shows live gauges and nearest-station rain for every visitor with no local server or proxy.
 - **Rising-risk flags** — gauges still at NORMAL but with heavy rain (≥11 mm in the last hour or ≥30 mm in 3 hours, from the higher of observed station rain and Open-Meteo hourly rain) get violet markers, a dedicated sidebar section, and a note in the popup — before the level rises.
 - **Nearest rain station matching** — every gauge is matched to its nearest JPS rainfall station by distance (haversine). The popup and sidebar show the station name and distance; opening either popup draws a dashed link line between gauge and station on the map.
 - **Rain-station map layer** — toggleable layer of ~420 rain-station markers, colored by today's rainfall (grey 0 · sky ≤10 · green ≤30 · amber ≤60 · red >60 mm). Clicking a rain marker flies to its matched river gauge.
 - **Hourly rain per gauge** — Open-Meteo hourly precipitation at each gauge's coordinates: last-hour, 3 h and 24 h totals in the list, and a 12-hour bar chart with per-hour values in the popup. Batches retry with exponential backoff on rate limits.
-- **Observed rain from the nearest station** — today's total, last-hour rain (`cum_hourly`), update time, and a 7-day daily series, attached from the matched station's own reading.
+- **Observed rain from the nearest station** — today's total, last-hour rain (`cum_hourly`), and update time attached from the matched station's own reading (plus a 7-day daily series in proxy mode).
 - **Gauge search** — filter all gauges by station name, district, state, or basin. Clicking a card flies the map to that gauge and opens its popup.
 - **Wind & rain (Open-Meteo)** — live wind direction/speed/gusts, precipitation, and temperature for 8 Malaysian cities.
 - **MET Malaysia warnings** — current weather warnings with validity windows.
@@ -44,25 +48,30 @@ It is built for answering three questions at a glance:
 3. Each river gauge is then attached to its **nearest rainfall station by distance**, and inherits that station's observed rain (today, last hour, 7-day series). Gauges without coordinates fall back to their district's average rainfall.
 4. The page adds Open-Meteo **hourly** precipitation at each gauge's coordinates (batched 50 locations per request, with retry-on-429 backoff), shown as 1 h / 3 h / 24 h totals and a 12-hour chart.
 
-In a live test (Selangor + KL): 80 of 110 scraped rain stations matched to coordinates, and 85 of 100 sampled gauges matched to a nearest station, typically 0–2 km away. Nationwide, ~586 of ~620 gauges have coordinates and a nearest station.
+In a live test (Selangor + KL): 80 of 110 scraped rain stations matched to coordinates, and 85 of 100 sampled gauges matched to a nearest station, typically 0–2 km away. Nationwide, ~586 of ~620 gauges have coordinates and a nearest station. On the hosted page, the same nearest-station matching runs in the browser over the hourly `latestreadings.json` snapshot.
 
 ## Run the page only (no local proxy needed)
 
-Open `flood.html` in any browser — or use the hosted copy at
-<https://moistmalone76.github.io/malaysia-flood-map/flood.html>. No build step, no
-server, no dependencies beyond internet access for the map tiles and APIs.
+Use the hosted copy at
+<https://moistmalone76.github.io/malaysia-flood-map/flood.html>, or serve the
+repository locally with `python -m http.server 8765` and open
+`http://127.0.0.1:8765/flood.html`. No build step or package install is needed;
+only internet access for map tiles and APIs.
 
 - River gauges come from `data/latest.json`, a snapshot of Public Infobanjir's
   live feed committed hourly by GitHub Actions (`.github/workflows/update-data.yml`).
-  Because the snapshot is served same-origin, the hosted page shows **live** gauges
-  for every visitor — no local proxy required. Freshness is hourly (workflow cadence).
+  Because the snapshot is served same-origin, the hosted page (and a local HTTP
+  server) shows **live** gauges for every visitor — no local proxy required.
+  Freshness is hourly (workflow cadence; newest station time is shown in the header).
 - If the snapshot is missing/stale, the page falls back to `api.data.gov.my/flood-warning`,
   which stopped updating on 23 Feb 2024 (**historical**).
 - The optional Selangor flood-prone layer comes from `data/selangor-flood-prone.geojson`,
   an hourly Actions snapshot of Climaterisk's points feed; the local proxy serves it
-  live at `/climaterisk` when reachable.
+  live at `/climaterisk` when reachable, otherwise the page uses the snapshot.
 - Wind, rain, warnings, and the hourly rain charts are always live.
-- Opening `flood.html` as a local file, run the proxy below for the freshest (5-minute) data.
+- Opening `flood.html` directly as a local file (`file://`) cannot fetch the
+  same-origin snapshots, so it falls back to the historical feed; run the proxy
+  below or use the local HTTP server for live data.
 
 ## Run with live JPS river gauges (recommended)
 
@@ -94,7 +103,7 @@ Requirements: **Python 3.10+** — [python.org downloads](https://www.python.org
 
 3. First load takes a little longer: the initial scrape of 16 states plus hourly rain for ~600 gauges runs in batches with rate-limit backoff. After that the page auto-refreshes on its interval (default 1 hour; change it in the Auto-refresh dropdown).
 
-Optional: change the proxy URL in the page if you run `jps_proxy.py` on another host/port. The optional Selangor flood-prone layer is served by the same proxy at `/climaterisk`.
+Optional: change the proxy URL in the page if you run `jps_proxy.py` on another host/port. The optional Selangor flood-prone layer is served live by the same proxy at `/climaterisk`, with the bundled `data/selangor-flood-prone.geojson` snapshot as fallback.
 
 ## How it works
 
@@ -112,9 +121,12 @@ malaysia-flood-map/
   data/latest.json           hourly JPS gauge snapshot served same-origin
   data/selangor-flood-prone.geojson  hourly Selangor flood-prone snapshot
   scripts/update_data.py     fetches and trims the JPS gauge snapshot
-  scripts/update_climate.py  fetches the Selangor flood-prone snapshot
+  scripts/update_climate.py  fetches and validates the Selangor flood-prone snapshot
+  tests/                     offline unit + dashboard smoke tests
+  .github/workflows/         hourly data snapshots + test CI
   docs/screenshots/          PNG captures of the current UI
   docs/ARCHITECTURE.md       how it works: data flow, live vs historical, limitations
+  docs/RELEASE_NOTES_v0.1.0.md  original v0.1.0 release notes
   LICENSE                    MIT
   THIRD_PARTY_NOTICES.md     data/API/tiles credits
   CHANGELOG.md
@@ -144,12 +156,27 @@ malaysia-flood-map/
 - Not every scraped rain station has coordinates in either feed, and not every gauge does; those fall back to district-average rain in live mode. Matching is by name/ID/fuzzy-name within state, so a same-locality station may occasionally be matched — distances are shown so you can judge.
 - Open-Meteo hourly precipitation is model output at the grid point nearest each gauge, not a measurement at the gauge. Observed station rain (1h/today/daily) is shown alongside it.
 - Open-Meteo's free tier rate-limits bursts (HTTP 429); the page retries with backoff and the hourly values fill in on later refreshes if a batch is throttled.
-- Level "trend" and increment are only available from the historical feed; the live scrape shows current level against thresholds.
+- Level "trend" and increment are not available from the proxy's HTML scrape; they are present in the hourly `data/latest.json` snapshot and the historical fallback feed.
+- Selangor flood-prone points are representative positions from the Climaterisk dataset, not official flood boundaries; the popup shows the confidence and geocoding note for each point.
 - Cached data in `localStorage` (gauges, warnings, wind, settings) is per-browser and only used when a refresh fails.
+
+## Tests
+
+The test suite is offline and uses only the Python standard library:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+It covers proxy parsing helpers, snapshot trimmers/validators, dashboard
+structure and links, both data snapshots, and serving the page and snapshots
+over a local HTTP server. GitHub Actions runs it on pushes and pull requests
+(`.github/workflows/tests.yml`).
 
 ## Troubleshooting
 
-- **Gauges say "historical"** — the proxy isn't reachable. Start `python jps_proxy.py`, check the "JPS proxy" field points at it, and mind firewall prompts for Python.
+- **Gauges say "historical"** — no live source was reachable. On the hosted page or a local HTTP server, check that `data/latest.json` exists and the hourly `update-data.yml` workflow is succeeding. When opening `flood.html` as a local file or running without a snapshot, start `python jps_proxy.py`, check the "JPS proxy" field points at it, and mind firewall prompts for Python.
+- **Flood-prone toggle says "Climate layer unavailable"** — neither the local proxy nor `data/selangor-flood-prone.geojson` was reachable; check the snapshot file or start `python jps_proxy.py`.
 - **Map is blank but the sidebar loaded** — the tile CDN or Leaflet may be blocked (network, or an in-app preview with a restrictive CSP). Use the `python -m http.server 8765` route in a normal browser.
 - **Hourly rain missing on some gauges** — Open-Meteo rate-limited those batches; they refill on the next refresh. The observed station rain (1h/today) still shows.
 - **Proxy prints "feed fetch failed" / 429 at startup** — data.gov.my rate-limits back-to-back requests; the proxy retries and falls back to `latestreadings.json` coordinates, so the map still works with slightly fewer matched stations.

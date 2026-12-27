@@ -3,6 +3,28 @@
 All notable changes to Malaysia Live Flood Map are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Hosted live mode: `data/latest.json` hourly GitHub Actions snapshot of
+  Public Infobanjir `latestreadings.json` with page-side mapping and
+  nearest-rain-station matching, so GitHub Pages shows live gauges with no
+  local proxy.
+- Selangor flood-prone layer snapshot (`data/selangor-flood-prone.geojson`,
+  refreshed by `scripts/update_climate.py` in the hourly workflow) with a
+  same-origin fallback in the dashboard, so the hosted toggle works without
+  the local proxy.
+- Offline smoke tests for the dashboard page, data snapshots, local static
+  serving, and test CI workflow.
+- Data Source & Freshness dashboard heading link to the README section.
+
+### Fixed
+
+- Fetch timeouts for upstream requests, HTML escaping of upstream text,
+  handling of Error-severity/`-9999` rows in snapshots, and an auto-refresh
+  countdown race.
+
 ## [0.1.0] - 2026-12-27
 
 Initial public release as its own repository (previously developed inside

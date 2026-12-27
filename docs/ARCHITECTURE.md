@@ -2,10 +2,10 @@
 
 ## Overview
 
-One page, four data jobs. `flood.html` is a single self-contained page
-(HTML/CSS/JS inline) built on Leaflet. On load and on every auto-refresh
-(default hourly) it fetches four independent feeds and renders them onto
-one map + sidebar:
+One page, four core data jobs plus one optional layer. `flood.html` is a
+single self-contained page (HTML/CSS/JS inline) built on Leaflet. On load and
+on every auto-refresh (default hourly) it fetches independent feeds and
+renders them onto one map + sidebar:
 
 1. **River gauges** — tried first from the local proxy (`127.0.0.1:8899/jps`);
    if unreachable, from `data/latest.json`, an hourly snapshot of Public
@@ -76,7 +76,7 @@ Infobanjir has no open CORS API:
 | Hourly rain 1h/3h/24h + chart | Yes, always | Open-Meteo **model** precipitation, not a measurement at the gauge |
 | Wind, temperature, MET warnings | Yes, always | Open-Meteo / data.gov.my, keyless |
 | Selangor flood-prone points (optional) | Hourly snapshot / live with proxy | `data/selangor-flood-prone.geojson` snapshot; proxy serves upstream live |
-| Level trend/increment | No, in live mode | Only the historical feed carries trend; live mode is level-vs-thresholds |
+| Level trend/increment | Proxy: no; snapshot/historical: yes | Proxy HTML scrape lacks trend; `latestreadings.json` snapshot and historical feed include it |
 | Map tiles | Static | OpenTopoMap/OSM/Esri tiles; terrain doesn't change |
 
 ## Limitations
@@ -115,8 +115,12 @@ Additionally: Python 3.10+ running `jps_proxy.py` on the same machine
 
 ### GitHub Pages
 
-Works as-is in historical-fallback mode (live weather/warnings/hourly rain,
-historical gauges). Live JPS gauges always need the local proxy.
+Works with live gauges as-is: `data/latest.json` and
+`data/selangor-flood-prone.geojson` are served same-origin from the repo,
+refreshed hourly by `.github/workflows/update-data.yml`. Wind, rain, MET
+warnings, and hourly rain are live from the browser. The local proxy is
+optional — only needed if you want the 5-minute scrape instead of the hourly
+snapshot, or live upstream flood-prone points instead of the snapshot.
 
 ### Offline
 
