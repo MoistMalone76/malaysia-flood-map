@@ -181,7 +181,7 @@ select.interval{padding:4px 8px;border-radius:99px;border:1px solid var(--line2)
     <div class="card">
       <h3><span class="ico">ℹ️</span>Data Source &amp; Freshness</h3>
       <div class="note">
-        <b>Live JPS (optional):</b> run <code>jps_proxy.py</code> (Python, port 8899) to scrape Public Infobanjir per-state tables; flood.html reads http://127.0.0.1:8899/jps when reachable, else falls back to api.data.gov.my.<br>
+        <b>Live JPS:</b> from the local proxy (<code>jps_proxy.py</code>, port 8899) when reachable; else from <code>data/latest.json</code>, an hourly Public Infobanjir snapshot committed by GitHub Actions (this is what lets the hosted GitHub Pages copy show live gauges); else the historical api.data.gov.my feed.<br>
         <b>Fallback:</b> api.data.gov.my/flood-warning (JPS data). This feed stopped updating on 23 Feb 2024, so river levels are historical when the proxy is off.<br>
         <b>Wind/rain:</b> Open-Meteo (live, keyless, CORS open). Hourly rain per gauge comes from Open-Meteo hourly precipitation at the gauge's coordinates; "today" rain comes from the nearest JPS rainfall station matched by the proxy (distance shown), falling back to the district average.<br>
         <b>Warnings:</b> MET Malaysia via api.data.gov.my (live).
@@ -259,8 +259,8 @@ function isRisingRisk(g){
   if((g.water_level_indicator||'NORMAL')!=='NORMAL') return false;
   // take the higher of observed 1h rain and model hourly rain — either source can flag it
   const h1 = Math.max(g.rainfall_hourly ? g.rainfall_hourly.h1 : -1, g.rainfall_latest_1hr!=null ? g.rainfall_latest_1hr : -1);
-  const h3 = g.rainfall_hourly ? g.rainfall_hourly.h3 : null;
-  return h1>=11 || (h3!=null && h3>=30);
+  const h3 = Math.max(g.rainfall_hourly ? g.rainfall_hourly.h3 : -1, g.rainfall_obs_3h!=null ? g.rainfall_obs_3h : -1);
+  return h1>=11 || h3>=30;
 }
 function rainChart(series){
   if(!series || !series.length) return '';
@@ -296,6 +296,58 @@ let windData = {};
 let lastFetch = 0;
 
 let gaugeSource = 'api.data.gov.my (historical)';
+
+// Map a latestreadings.json snapshot row (data/latest.json, trimmed by
+// scripts/update_data.py) onto the gauge shape the rest of the page expects,
+// then attach each gauge's nearest rain station from the same snapshot.
+function mapSnapshot(rows){
+  const num = v => (v==null || v===-9999) ? null : v;
+  const dmy = s => { // "27/12/2026 14:30" -> "2026-12-27 14:30" (sortable/displayable)
+    if(!s) return null;
+    const m = String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}:\d{2}))?/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}${m[4]?' '+m[4]:''}` : s;
+  };
+  const ind = s => {
+    const v = (s||'').toUpperCase();
+    return ['NORMAL','ALERT','WARNING','DANGER'].includes(v) ? v : 'NORMAL';
+  };
+  const gaugesOut = rows.map(r=>({
+    station_id: r.station_id, station_name: r.station_name, district: r.district, state: r.state,
+    main_basin: r.main_basin, sub_basin: r.sub_basin,
+    latitude: num(r.latitude), longitude: num(r.longitude),
+    water_level_current: num(r.clean_water_level),
+    water_level_indicator: ind(r.wl_severity_level),
+    water_level_normal_level: num(r.normal), water_level_alert_level: num(r.alert),
+    water_level_warning_level: num(r.warning), water_level_danger_level: num(r.danger),
+    water_level_trend: r.trend || '', water_level_increment: num(r.wl_diff) || 0,
+    water_level_update_datetime: dmy(r.wl_date_time),
+    rainfall_latest_1hr: num(r.cum_hourly),
+    rainfall_total_today: num(r.cum_daily),
+    rainfall_obs_3h: num(r.rf_3hr),
+    rainfall_updated: dmy(r.rf_date_time),
+    station_type: r.station_type || '',
+    nearest_rain_station: null, rainfall_daily: null,
+  })).filter(g=>g.water_level_current!=null && g.latitude!=null);
+  // page-side nearest rain station from the same snapshot
+  const pool = rows.filter(r=>r.latitude!=null && (r.station_type||'').includes('RF')
+    && (r.cum_daily!=null || r.cum_hourly!=null));
+  const hav = (a,b,c,d)=>{ const p=Math.PI/180, x=Math.sin((c-a)*p/2)**2 + Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2; return 6371*2*Math.asin(Math.min(1,Math.sqrt(x))); };
+  gaugesOut.forEach(g=>{
+    let best=null, bestKm=null;
+    for(const r of pool){
+      const km = hav(g.latitude,g.longitude,r.latitude,r.longitude);
+      if(bestKm==null || km<bestKm){ best=r; bestKm=km; }
+    }
+    if(best){
+      g.nearest_rain_station = { station_id: best.station_id, station_name: best.station_name,
+        district: best.district, distance_km: Math.round(bestKm*10)/10,
+        latitude: best.latitude, longitude: best.longitude };
+      if(g.rainfall_total_today==null) g.rainfall_total_today = num(best.cum_daily);
+      if(g.rainfall_latest_1hr==null) g.rainfall_latest_1hr = num(best.cum_hourly);
+    }
+  });
+  return gaugesOut;
+}
 async function fetchGauges(){
   const proxyUrl = ($('proxyUrl').value||'').trim();
   lsSet('proxyUrl', proxyUrl);
@@ -311,6 +363,18 @@ async function fetchGauges(){
       }
     } catch(e){ console.warn('proxy unavailable', e); }
   }
+  // Hosted live snapshot: data/latest.json committed hourly by GitHub Actions
+  // (same-origin on GitHub Pages; fails harmlessly when opened as a local file).
+  try {
+    const r = await fetch('data/latest.json', {cache:'no-store'});
+    if(r.ok){
+      const rows = await r.json();
+      if(Array.isArray(rows) && rows.length){
+        gaugeSource = 'Live JPS (Actions snapshot)';
+        return mapSnapshot(rows);
+      }
+    }
+  } catch(e){ console.warn('snapshot unavailable', e); }
   gaugeSource = 'api.data.gov.my (historical)';
   const r = await fetch('https://api.data.gov.my/flood-warning/?limit=10000');
   if(!r.ok) throw new Error('gauge HTTP '+r.status);
