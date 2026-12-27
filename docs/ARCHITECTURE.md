@@ -18,6 +18,11 @@ one map + sidebar:
    coordinates, in batches of 50 locations, with retry/backoff on HTTP 429.
 3. **Wind & weather** — Open-Meteo current conditions for 8 cities.
 4. **MET warnings** — `api.data.gov.my/weather/warning`.
+5. **Selangor flood-prone points (optional)** — Climaterisk GeoJSON from the
+   local proxy (`/climaterisk`) when reachable, else from
+   `data/selangor-flood-prone.geojson`, an hourly Actions snapshot (the
+   upstream feed sends no CORS header, so the hosted page cannot fetch it
+   directly).
 
 Derived in the page/proxy: nearest-rain-station matching, rising-risk flags
 (NORMAL level but ≥11 mm/h or ≥30 mm/3h rain, using the higher of observed vs
@@ -70,6 +75,7 @@ Infobanjir has no open CORS API:
 | Observed rain (today, last hour) | Yes, with proxy | From the matched station's own reading; district-average fallback |
 | Hourly rain 1h/3h/24h + chart | Yes, always | Open-Meteo **model** precipitation, not a measurement at the gauge |
 | Wind, temperature, MET warnings | Yes, always | Open-Meteo / data.gov.my, keyless |
+| Selangor flood-prone points (optional) | Hourly snapshot / live with proxy | `data/selangor-flood-prone.geojson` snapshot; proxy serves upstream live |
 | Level trend/increment | No, in live mode | Only the historical feed carries trend; live mode is level-vs-thresholds |
 | Map tiles | Static | OpenTopoMap/OSM/Esri tiles; terrain doesn't change |
 

@@ -12,7 +12,7 @@ tiles, and libraries from third parties under their own terms:
 | Public Infobanjir (JPS / DID Malaysia) | Live river levels, rainfall tables, station coordinates (`latestreadings.json`) | Malaysian government open data via publicinfobanjir.water.gov.my |
 | data.gov.my APIs | Fallback gauges (`flood-warning`), MET warnings (`weather/warning`), station coordinates | Malaysia open data portal (api.data.gov.my) |
 | Open-Meteo APIs | Hourly precipitation, current wind/temperature | CC BY 4.0 — open-meteo.com |
-| Climaterisk point layer (optional) | Selangor flood-prone points via the proxy | climaterisk.analitik.my |
+| Climaterisk point layer (optional) | Selangor flood-prone points via the proxy or hourly snapshot | climaterisk.analitik.my |
 
 Map attributions are also shown in the map corner at runtime, as required by
 the tile providers.

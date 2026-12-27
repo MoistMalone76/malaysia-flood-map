@@ -1,0 +1,253 @@
+"""Offline smoke tests for the single-file dashboard and its hosted snapshot.
+
+These check that flood.html is structurally complete, its local references and
+the GitHub data-sources link point somewhere real, data/latest.json is usable
+by the page, and the static files serve correctly over a local HTTP server.
+No network access is required.
+"""
+import functools
+import http.server
+import json
+import os
+import re
+import threading
+import unittest
+import urllib.request
+from html.parser import HTMLParser
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+HTML_PATH = os.path.join(ROOT, "flood.html")
+SNAPSHOT_PATH = os.path.join(ROOT, "data", "latest.json")
+CLIMATE_PATH = os.path.join(ROOT, "data", "selangor-flood-prone.geojson")
+README_PATH = os.path.join(ROOT, "README.md")
+
+DATA_SOURCES_URL = (
+    "https://github.com/MoistMalone76/malaysia-flood-map#data-sources-and-freshness"
+)
+
+# Element ids the page's JavaScript depends on.
+REQUIRED_IDS = {
+    "map", "toast", "tbGauges", "tbDanger", "tbDate", "tbClock", "refreshBtn",
+    "interval", "countdown", "basemap", "proxyUrl", "climateToggle", "rainToggle",
+    "stNormal", "stAlert", "stWarn", "stDanger", "gaugeSearch", "gaugeList",
+    "dataDate", "dataSource", "windGrid", "warnList", "statusLine",
+}
+
+# Trimmed fields the page and snapshot mapper expect on each row.
+SNAPSHOT_FIELDS = {
+    "station_id", "station_name", "district", "state", "station_type",
+    "latitude", "longitude", "clean_water_level", "wl_severity_level",
+    "normal", "alert", "warning", "danger", "wl_date_time",
+    "cum_hourly", "cum_daily",
+}
+
+
+class _PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.ids = []
+        self.links = []
+        self.scripts = []
+        self.stylesheets = []
+        self._in_inline_script = False
+        self._inline_script_parts = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "id" in a:
+            self.ids.append(a["id"])
+        if tag == "a" and "href" in a:
+            self.links.append(a)
+        if tag == "script":
+            if a.get("src"):
+                self.scripts.append(a["src"])
+            else:
+                self._in_inline_script = True
+                self._inline_script_parts = []
+        if tag == "link" and a.get("rel") == "stylesheet" and a.get("href"):
+            self.stylesheets.append(a["href"])
+
+    def handle_data(self, data):
+        if self._in_inline_script:
+            self._inline_script_parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._in_inline_script:
+            self._in_inline_script = False
+            self.inline_js = "".join(self._inline_script_parts)
+
+
+def _load_page():
+    with open(HTML_PATH, encoding="utf-8") as fh:
+        html = fh.read()
+    parser = _PageParser()
+    parser.feed(html)
+    parser.close()
+    inline_js = getattr(parser, "inline_js", "")
+    return html, parser, inline_js
+
+
+class TestDashboardStructure(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html, cls.parser, cls.inline_js = _load_page()
+
+    def test_required_ids_exist_and_are_unique(self):
+        counts = {}
+        for i in self.parser.ids:
+            counts[i] = counts.get(i, 0) + 1
+        missing = sorted(REQUIRED_IDS - set(counts))
+        duplicates = sorted(k for k, v in counts.items() if v > 1)
+        self.assertEqual(missing, [], f"missing element ids: {missing}")
+        self.assertEqual(duplicates, [], f"duplicate element ids: {duplicates}")
+
+    def test_core_sections_and_controls_are_present(self):
+        for text in (
+            "Malaysia Live Flood Map",
+            "River Gauges (JPS)",
+            "Wind &amp; Rain (Open-Meteo)",
+            "MET Malaysia Warnings",
+            "Data Source &amp; Freshness",
+        ):
+            self.assertIn(text, self.html)
+
+    def test_leaflet_and_scripts_are_pinned_and_inline_js_is_complete(self):
+        self.assertTrue(any("leaflet@1.9.4" in s for s in self.parser.scripts))
+        self.assertTrue(any("leaflet@1.9.4" in s for s in self.parser.stylesheets))
+        for token in ("fetchGauges", "fetchWarnings", "fetchHourlyRain", "renderGauges",
+                      "setBasemap", "refreshAll();", "data/latest.json",
+                      "/climaterisk", "data/selangor-flood-prone.geojson"):
+            self.assertIn(token, self.inline_js, f"inline JS missing {token!r}")
+
+    def test_data_sources_dashboard_link_points_to_readme_section(self):
+        matches = [a for a in self.parser.links if a.get("href") == DATA_SOURCES_URL]
+        self.assertEqual(len(matches), 1, "expected exactly one data-sources README link")
+        link = matches[0]
+        self.assertEqual(link.get("target"), "_blank")
+        self.assertIn("noopener", (link.get("rel") or "").split())
+
+        with open(README_PATH, encoding="utf-8") as fh:
+            readme = fh.read()
+        self.assertRegex(readme, r"(?m)^## Data sources and freshness\s*$")
+
+    def test_relative_assets_referenced_by_page_exist(self):
+        # Local scripts/stylesheets/images in flood.html must exist on disk.
+        html = self.html
+        for attr, value in re.findall(r'\b(src|href)="([^"]+)"', html):
+            if value.startswith(("http://", "https://", "data:", "#", "mailto:")):
+                continue
+            self.assertTrue(
+                os.path.isfile(os.path.join(ROOT, value)),
+                f"missing local asset referenced by {attr}: {value}",
+            )
+        self.assertIn("data/latest.json", html + self.inline_js)
+
+
+class TestHostedSnapshot(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(SNAPSHOT_PATH, encoding="utf-8") as fh:
+            cls.rows = json.load(fh)
+
+    def test_snapshot_is_non_empty_list_of_dicts(self):
+        self.assertIsInstance(self.rows, list)
+        self.assertGreater(len(self.rows), 0)
+        self.assertTrue(all(isinstance(r, dict) for r in self.rows))
+
+    def test_snapshot_rows_have_fields_needed_by_page(self):
+        sample = self.rows[:50]
+        for row in sample:
+            missing = SNAPSHOT_FIELDS - set(row)
+            self.assertEqual(missing, set(), f"row missing fields: {missing}")
+            lat, lon = row.get("latitude"), row.get("longitude")
+            self.assertIsInstance(lat, (int, float))
+            self.assertIsInstance(lon, (int, float))
+            self.assertTrue(-90 <= lat <= 90)
+            self.assertTrue(-180 <= lon <= 180)
+
+    def test_snapshot_contains_river_gauges_and_rain_stations(self):
+        def has_level(r):
+            v = r.get("clean_water_level")
+            return r.get("latitude") is not None and isinstance(v, (int, float))
+
+        rain_pool = [
+            r for r in self.rows
+            if isinstance(r.get("latitude"), (int, float))
+            and "RF" in (r.get("station_type") or "")
+            and (r.get("cum_daily") is not None or r.get("cum_hourly") is not None)
+        ]
+        self.assertTrue(any(has_level(r) for r in self.rows), "no usable river gauge rows")
+        self.assertGreater(len(rain_pool), 0, "no rain-station pool rows for matching")
+
+
+class TestFloodProneSnapshot(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(CLIMATE_PATH, encoding="utf-8") as fh:
+            cls.data = json.load(fh)
+
+    def test_snapshot_is_non_empty_feature_collection(self):
+        self.assertIsInstance(self.data, dict)
+        self.assertEqual(self.data.get("type"), "FeatureCollection")
+        self.assertIsInstance(self.data.get("features"), list)
+        self.assertGreater(len(self.data["features"]), 0)
+
+    def test_features_have_point_coordinates_and_popup_fields(self):
+        for feature in self.data["features"]:
+            coords = feature["geometry"]["coordinates"]
+            self.assertEqual(len(coords), 2)
+            lon, lat = coords
+            self.assertTrue(100 < lon < 103, lon)
+            self.assertTrue(2 < lat < 4, lat)
+            props = feature["properties"]
+            for key in ("original_location", "district", "category",
+                        "geocode_confidence", "geocode_notes"):
+                self.assertIn(key, props)
+
+
+class TestStaticServingSmoke(unittest.TestCase):
+    """Serve the repo like GitHub Pages and fetch the page and its snapshot."""
+
+    @classmethod
+    def setUpClass(cls):
+        class QuietHandler(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *args, **kwargs):
+                pass
+
+        handler = functools.partial(QuietHandler, directory=ROOT)
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.base = f"http://127.0.0.1:{cls.server.server_address[1]}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=5)
+
+    def _get(self, path):
+        with urllib.request.urlopen(self.base + path, timeout=10) as resp:
+            return resp.status, resp.read()
+
+    def test_dashboard_page_is_served(self):
+        status, body = self._get("/flood.html")
+        self.assertEqual(status, 200)
+        self.assertIn(b"Malaysia Live Flood Map", body)
+        self.assertIn(DATA_SOURCES_URL.encode(), body)
+
+    def test_snapshot_is_served_as_json_array(self):
+        status, body = self._get("/data/latest.json")
+        self.assertEqual(status, 200)
+        self.assertIsInstance(json.loads(body.decode("utf-8")), list)
+
+    def test_flood_prone_snapshot_is_served_as_geojson(self):
+        status, body = self._get("/data/selangor-flood-prone.geojson")
+        self.assertEqual(status, 200)
+        data = json.loads(body.decode("utf-8"))
+        self.assertEqual(data.get("type"), "FeatureCollection")
+        self.assertGreater(len(data.get("features", [])), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

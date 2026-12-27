@@ -179,7 +179,7 @@ select.interval{padding:4px 8px;border-radius:99px;border:1px solid var(--line2)
       <div class="warn-list" id="warnList"><div class="empty"><span class="spinner"></span>Loading warnings…</div></div>
     </div>
     <div class="card">
-      <h3><span class="ico">ℹ️</span>Data Source &amp; Freshness</h3>
+      <h3><span class="ico">ℹ️</span>Data Source &amp; Freshness<a href="https://github.com/MoistMalone76/malaysia-flood-map#data-sources-and-freshness" target="_blank" rel="noopener noreferrer" style="margin-left:auto;font:600 .62rem var(--mono)">GitHub ↗</a></h3>
       <div class="note">
         <b>Live JPS:</b> from the local proxy (<code>jps_proxy.py</code>, port 8899) when reachable; else from <code>data/latest.json</code>, an hourly Public Infobanjir snapshot committed by GitHub Actions (this is what lets the hosted GitHub Pages copy show live gauges); else the historical api.data.gov.my feed.<br>
         <b>Fallback:</b> api.data.gov.my/flood-warning (JPS data). This feed stopped updating on 23 Feb 2024, so river levels are historical when the proxy is off.<br>
@@ -602,8 +602,18 @@ function toggleRainStations(){
 let climateData = null;
 async function fetchClimate(){
   const proxyBase = ($('proxyUrl').value||'').trim().replace(/\/jps\/?$/,'');
-  if(!proxyBase) throw new Error('no proxy');
-  const r = await fetch(proxyBase+'/climaterisk', {cache:'no-store'});
+  if(proxyBase){
+    try {
+      const r = await fetch(proxyBase+'/climaterisk', {cache:'no-store', signal: fetchTimeout(10000)});
+      if(r.ok){
+        const d = await r.json();
+        if(d && Array.isArray(d.features)) return d;
+      }
+    } catch(e){ console.warn('climate proxy unavailable', e); }
+  }
+  // Hosted snapshot: data/selangor-flood-prone.geojson committed hourly by
+  // GitHub Actions (same-origin on GitHub Pages; upstream lacks CORS headers).
+  const r = await fetch('data/selangor-flood-prone.geojson', {cache:'no-store', signal: fetchTimeout(15000)});
   if(!r.ok) throw new Error('climate HTTP '+r.status);
   return r.json();
 }
@@ -631,7 +641,7 @@ async function toggleClimate(){
   if(on){
     if(!climateData){
       try { climateData = await fetchClimate(); }
-      catch(e){ console.warn(e); $('climateToggle').checked=false; lsSet('climateToggle',false); toast('Climate layer unavailable (proxy needed)'); return; }
+      catch(e){ console.warn(e); $('climateToggle').checked=false; lsSet('climateToggle',false); toast('Climate layer unavailable'); return; }
     }
     renderClimate(climateData);
     climateLayer.addTo(map);

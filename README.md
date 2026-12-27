@@ -31,7 +31,7 @@ It is built for answering three questions at a glance:
 - **Wind & rain (Open-Meteo)** — live wind direction/speed/gusts, precipitation, and temperature for 8 Malaysian cities.
 - **MET Malaysia warnings** — current weather warnings with validity windows.
 - **Terrain basemap** — OpenTopoMap by default (SRTM/Copernicus terrain), with OSM and Esri street fallbacks.
-- **Selangor flood-prone layer** — optional Climaterisk points layer for Selangor (via the proxy).
+- **Selangor flood-prone layer** — optional Climaterisk points layer for Selangor (live via the proxy, or from the hourly `data/selangor-flood-prone.geojson` snapshot on the hosted page).
 - **Auto-refresh** — 15 min / 30 min / 1 h (default) / 2 h / manual, with countdown; last-good data is cached in `localStorage` so a failed refresh never blanks the page.
 - **Phone layout** — the sidebar stacks below the map on narrow screens.
 
@@ -58,6 +58,9 @@ server, no dependencies beyond internet access for the map tiles and APIs.
   for every visitor — no local proxy required. Freshness is hourly (workflow cadence).
 - If the snapshot is missing/stale, the page falls back to `api.data.gov.my/flood-warning`,
   which stopped updating on 23 Feb 2024 (**historical**).
+- The optional Selangor flood-prone layer comes from `data/selangor-flood-prone.geojson`,
+  an hourly Actions snapshot of Climaterisk's points feed; the local proxy serves it
+  live at `/climaterisk` when reachable.
 - Wind, rain, warnings, and the hourly rain charts are always live.
 - Opening `flood.html` as a local file, run the proxy below for the freshest (5-minute) data.
 
@@ -106,6 +109,10 @@ malaysia-flood-map/
   flood.html                 the whole page (one file): map, sidebar, charts
   jps_proxy.py               stdlib-only proxy: live JPS scrape + nearest-station matching
   start_jps_proxy.ps1        Windows launcher for the proxy
+  data/latest.json           hourly JPS gauge snapshot served same-origin
+  data/selangor-flood-prone.geojson  hourly Selangor flood-prone snapshot
+  scripts/update_data.py     fetches and trims the JPS gauge snapshot
+  scripts/update_climate.py  fetches the Selangor flood-prone snapshot
   docs/screenshots/          PNG captures of the current UI
   docs/ARCHITECTURE.md       how it works: data flow, live vs historical, limitations
   LICENSE                    MIT
@@ -126,6 +133,7 @@ malaysia-flood-map/
 | Hourly rain | Open-Meteo forecast API (keyless) | Live model precipitation, hourly |
 | Wind & temperature | Open-Meteo current weather | Live |
 | Weather warnings | MET Malaysia via `api.data.gov.my/weather/warning` | Live |
+| Selangor flood-prone points (optional) | Climaterisk (`climaterisk.analitik.my`), served by `jps_proxy.py` or the `data/selangor-flood-prone.geojson` Actions snapshot | Live via proxy; hourly snapshot on the hosted page |
 | Terrain tiles | OpenTopoMap (SRTM/Copernicus), OSM, Esri | Static tiles |
 
 ## Data and notes
