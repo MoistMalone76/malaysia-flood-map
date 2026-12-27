@@ -311,16 +311,26 @@ function mapSnapshot(rows){
     const m = String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}:\d{2}))?/);
     return m ? `${m[3]}-${m[2]}-${m[1]}${m[4]?' '+m[4]:''}` : s;
   };
-  const ind = s => {
-    const v = (s||'').toUpperCase();
-    return ['NORMAL','ALERT','WARNING','DANGER'].includes(v) ? v : 'NORMAL';
+  // Indicator: use the feed's severity when valid; for Error/empty rows derive from
+  // thresholds (level vs danger/warning/alert); if that is impossible, drop the row
+  // (return null) rather than mislabelling a possibly-broken station as NORMAL.
+  const ind = r => {
+    const v = (r.wl_severity_level||'').toUpperCase();
+    if(['NORMAL','ALERT','WARNING','DANGER'].includes(v)) return v;
+    const lvl = num(r.clean_water_level), thr = k => num(r[k]);
+    if(lvl==null) return null;
+    if(thr('danger')!=null && lvl>=thr('danger')) return 'DANGER';
+    if(thr('warning')!=null && lvl>=thr('warning')) return 'WARNING';
+    if(thr('alert')!=null && lvl>=thr('alert')) return 'ALERT';
+    if(thr('normal')!=null) return 'NORMAL';
+    return null;
   };
   const gaugesOut = rows.map(r=>({
     station_id: r.station_id, station_name: r.station_name, district: r.district, state: r.state,
     main_basin: r.main_basin, sub_basin: r.sub_basin,
     latitude: num(r.latitude), longitude: num(r.longitude),
     water_level_current: num(r.clean_water_level),
-    water_level_indicator: ind(r.wl_severity_level),
+    water_level_indicator: ind(r),
     water_level_normal_level: num(r.normal), water_level_alert_level: num(r.alert),
     water_level_warning_level: num(r.warning), water_level_danger_level: num(r.danger),
     water_level_trend: r.trend || '', water_level_increment: num(r.wl_diff) || 0,
@@ -331,7 +341,7 @@ function mapSnapshot(rows){
     rainfall_updated: dmy(r.rf_date_time),
     station_type: r.station_type || '',
     nearest_rain_station: null, rainfall_daily: null,
-  })).filter(g=>g.water_level_current!=null && g.latitude!=null);
+  })).filter(g=>g.water_level_current!=null && g.latitude!=null && g.water_level_indicator!=null);
   // page-side nearest rain station from the same snapshot
   const pool = rows.filter(r=>r.latitude!=null && (r.station_type||'').includes('RF')
     && (r.cum_daily!=null || r.cum_hourly!=null));
@@ -631,7 +641,7 @@ async function toggleClimate(){
 }
 let refreshing=false;
 async function refreshAll(){
-  if(refreshing) return;
+  if(refreshing){ resetCountdown(); return; } // countdown already cleared its timer; restart it so auto-refresh can't silently die
   refreshing=true;
   $('refreshBtn').disabled=true;
   $('statusLine').innerHTML='<span class="spinner"></span>Refreshing…';

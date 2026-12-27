@@ -258,7 +258,8 @@ def parse_rainfall(code, state_name):
             daily = []
             for v in chunk[5:12]:
                 try:
-                    daily.append(float(v))
+                    x = float(v)
+                    daily.append(None if x == -9999 else x)  # -9999 = upstream no-data sentinel
                 except ValueError:
                     daily.append(None)
             ref, how = match_rain_station(chunk[1], chunk[2], state_name)
@@ -327,7 +328,7 @@ def scrape_all():
                 km = haversine_km(g["latitude"], g["longitude"], r["latitude"], r["longitude"])
                 if best_km is None or km < best_km:
                     best, best_km = r, km
-            if best is not None:
+            if best is not None and best_km <= 100:  # cap: don't attach a far-away station's rain
                 matched += 1
                 g["rainfall_total_today"] = best["rainfall_today"]
                 if best.get("rainfall_cum_hourly") is not None:
