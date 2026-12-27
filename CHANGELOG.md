@@ -3,9 +3,9 @@
 All notable changes to Malaysia Live Flood Map are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-27
 
-Initial public packaging as its own repository (previously developed inside
+Initial public release as its own repository (previously developed inside
 the malaysia-media-map working folder).
 
 ### Added
