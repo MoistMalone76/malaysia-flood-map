@@ -8,7 +8,12 @@ One page, four data jobs. `flood.html` is a single self-contained page
 one map + sidebar:
 
 1. **River gauges** — tried first from the local proxy (`127.0.0.1:8899/jps`);
-   if unreachable, it falls back to `api.data.gov.my/flood-warning`.
+   if unreachable, from `data/latest.json`, an hourly snapshot of Public
+   Infobanjir's `latestreadings.json` committed by GitHub Actions
+   (`.github/workflows/update-data.yml`, trimmed by `scripts/update_data.py`
+   to 1.3 MB) — this is what makes the hosted GitHub Pages copy live, since
+   Public Infobanjir sends no CORS header for direct browser calls; finally
+   it falls back to the historical `api.data.gov.my/flood-warning` feed.
 2. **Hourly rain per gauge** — Open-Meteo hourly precipitation at each gauge's
    coordinates, in batches of 50 locations, with retry/backoff on HTTP 429.
 3. **Wind & weather** — Open-Meteo current conditions for 8 cities.
@@ -60,7 +65,8 @@ Infobanjir has no open CORS API:
 | Data | Live? | Notes |
 |---|---|---|
 | River levels **with proxy** | Yes | As fresh as each station's own update (~hourly); date badge in the header |
-| River levels **without proxy** (incl. GitHub Pages) | No — historical | data.gov.my feed froze 23 Feb 2024 |
+| River levels **hosted snapshot** (`data/latest.json`) | Yes — hourly | GitHub Actions commits a trimmed Public Infobanjir snapshot hourly; page-side nearest-station matching |
+| River levels **fallback feed** | No — historical | data.gov.my feed froze 23 Feb 2024 |
 | Observed rain (today, last hour) | Yes, with proxy | From the matched station's own reading; district-average fallback |
 | Hourly rain 1h/3h/24h + chart | Yes, always | Open-Meteo **model** precipitation, not a measurement at the gauge |
 | Wind, temperature, MET warnings | Yes, always | Open-Meteo / data.gov.my, keyless |

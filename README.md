@@ -46,12 +46,20 @@ It is built for answering three questions at a glance:
 
 In a live test (Selangor + KL): 80 of 110 scraped rain stations matched to coordinates, and 85 of 100 sampled gauges matched to a nearest station, typically 0–2 km away. Nationwide, ~586 of ~620 gauges have coordinates and a nearest station.
 
-## Run the page only (historical gauge data)
+## Run the page only (no local proxy needed)
 
-Open `flood.html` in any browser. No build step, no server, no dependencies beyond internet access for the map tiles and APIs.
+Open `flood.html` in any browser — or use the hosted copy at
+<https://moistmalone76.github.io/malaysia-flood-map/flood.html>. No build step, no
+server, no dependencies beyond internet access for the map tiles and APIs.
 
-- River gauges come from `api.data.gov.my/flood-warning`, which stopped updating on 23 Feb 2024 — levels are **historical** in this mode.
-- Wind, rain, warnings, and the hourly rain charts are live.
+- River gauges come from `data/latest.json`, a snapshot of Public Infobanjir's
+  live feed committed hourly by GitHub Actions (`.github/workflows/update-data.yml`).
+  Because the snapshot is served same-origin, the hosted page shows **live** gauges
+  for every visitor — no local proxy required. Freshness is hourly (workflow cadence).
+- If the snapshot is missing/stale, the page falls back to `api.data.gov.my/flood-warning`,
+  which stopped updating on 23 Feb 2024 (**historical**).
+- Wind, rain, warnings, and the hourly rain charts are always live.
+- Opening `flood.html` as a local file, run the proxy below for the freshest (5-minute) data.
 
 ## Run with live JPS river gauges (recommended)
 
@@ -111,6 +119,7 @@ malaysia-flood-map/
 | Layer | Source | Freshness |
 |---|---|---|
 | River levels (live mode) | Public Infobanjir (`publicinfobanjir.water.gov.my`), scraped per state by `jps_proxy.py` | Live; refreshed per station roughly hourly, proxy caches 5 min |
+| River levels (hosted snapshot) | `data/latest.json` — hourly Actions snapshot of Public Infobanjir `latestreadings.json` | Hourly |
 | River levels (fallback) | `api.data.gov.my/flood-warning` | **Historical** — stopped 23 Feb 2024 |
 | Station coordinates | Public Infobanjir `latestreadings.json`, fallback data.gov.my feed | Live (latestreadings) |
 | Observed rainfall | Public Infobanjir rainfall tables + `latestreadings.json` (`cum_hourly`, `cum_daily`) | Live, per station update time shown in popups |
