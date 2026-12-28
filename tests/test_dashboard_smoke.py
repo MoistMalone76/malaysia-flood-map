@@ -19,6 +19,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 HTML_PATH = os.path.join(ROOT, "flood.html")
 SNAPSHOT_PATH = os.path.join(ROOT, "data", "latest.json")
 CLIMATE_PATH = os.path.join(ROOT, "data", "selangor-flood-prone.geojson")
+ARUS_PATH = os.path.join(ROOT, "data", "arus-context.json")
 README_PATH = os.path.join(ROOT, "README.md")
 
 DATA_SOURCES_URL = (
@@ -32,6 +33,7 @@ REQUIRED_IDS = {
     "stNormal", "stAlert", "stWarn", "stDanger", "gaugeSearch", "gaugeList",
     "dataDate", "dataSource", "windGrid", "warnList", "statusLine",
     "settingsBtn", "settingsClose", "settingsBackdrop", "settingsPanel",
+    "arusCard", "arusFresh", "arusBody",
 }
 
 # Trimmed fields the page and snapshot mapper expect on each row.
@@ -116,6 +118,7 @@ class TestDashboardStructure(unittest.TestCase):
             "Wind &amp; Rain (Open-Meteo)",
             "MET Malaysia Warnings",
             "Data Source &amp; Freshness",
+            "ARUS Basin Context",
         ):
             self.assertIn(text, self.html)
 
@@ -125,7 +128,9 @@ class TestDashboardStructure(unittest.TestCase):
         for token in ("fetchGauges", "fetchWarnings", "fetchHourlyRain", "renderGauges",
                       "setBasemap", "refreshAll();", "data/latest.json",
                       "/climaterisk", "data/selangor-flood-prone.geojson",
-                      "function esc(", "function indOf("):
+                      "function esc(", "function indOf(",
+                      "function fetchArus(", "function normalizeArus(",
+                      "https://arus.mata.ngo/api/v1/context"):
             self.assertIn(token, self.inline_js, f"inline JS missing {token!r}")
 
     def test_external_assets_have_sri_and_csp_is_declared(self):
@@ -170,6 +175,16 @@ class TestDashboardStructure(unittest.TestCase):
         # Gauge cards are real buttons for keyboard/touch accessibility.
         self.assertIn('<button type="button" class="gauge ${ind}"', self.html)
         self.assertNotIn('<div class="gauge ${ind}"', self.html)
+
+    def test_arus_context_is_optional_live_and_escaped(self):
+        self.assertIn('fetchTimeout(8000)', self.inline_js)
+        self.assertIn("esc(w.summary)", self.inline_js)
+        self.assertIn("esc(w.agency)", self.inline_js)
+        self.assertIn("spatial_rain_grid.hourly_mm", self.inline_js)
+        self.assertIn("data/arus-context.json", self.inline_js)
+        self.assertIn("https://arus.mata.ngo/api/v1/context", self.inline_js)
+        self.assertIn("else $('arusCard').hidden=true", self.inline_js)
+        self.assertIn("lsSet('arus'", self.inline_js)
 
     def test_data_sources_dashboard_link_points_to_readme_section(self):
         matches = [a for a in self.parser.links if a.get("href") == DATA_SOURCES_URL]
@@ -257,6 +272,32 @@ class TestFloodProneSnapshot(unittest.TestCase):
                 self.assertIn(key, props)
 
 
+class TestArusSnapshot(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(ARUS_PATH, encoding="utf-8") as fh:
+            cls.data = json.load(fh)
+
+    def test_snapshot_has_basin_freshness_and_outlook(self):
+        self.assertIsInstance(self.data, dict)
+        self.assertEqual(self.data.get("basin_id"), "sungai-langat")
+        self.assertTrue(self.data.get("cycle_iso"))
+        self.assertTrue(self.data.get("fetched_at", "").endswith("Z"))
+        days = self.data.get("ensemble_15d", {}).get("days", [])
+        self.assertGreater(len(days), 0)
+        for day in days:
+            for key in ("day_iso", "p10_mm", "p50_mm", "p90_mm"):
+                self.assertIn(key, day)
+        self.assertIsInstance(self.data.get("hourly_tide_m"), list)
+        self.assertGreater(len(self.data["hourly_tide_m"]), 0)
+
+    def test_snapshot_is_compact(self):
+        self.assertLess(os.path.getsize(ARUS_PATH), 100_000)
+        grid = self.data.get("spatial_rain_grid", {})
+        self.assertNotIn("hourly_mm", grid)
+        self.assertIn("max_mm", grid)
+
+
 class TestStaticServingSmoke(unittest.TestCase):
     """Serve the repo like GitHub Pages and fetch the page and its snapshot."""
 
@@ -299,6 +340,12 @@ class TestStaticServingSmoke(unittest.TestCase):
         data = json.loads(body.decode("utf-8"))
         self.assertEqual(data.get("type"), "FeatureCollection")
         self.assertGreater(len(data.get("features", [])), 0)
+
+    def test_arus_snapshot_is_served_as_json(self):
+        status, body = self._get("/data/arus-context.json")
+        self.assertEqual(status, 200)
+        data = json.loads(body.decode("utf-8"))
+        self.assertEqual(data.get("basin_id"), "sungai-langat")
 
 
 if __name__ == "__main__":

@@ -18,6 +18,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 - Offline smoke tests for the dashboard page, data snapshots, local static
   serving, and test CI workflow.
 - Data Source & Freshness dashboard heading link to the README section.
+- Optional **ARUS Basin Context** card fetched live from the public ARUS/MATA
+  API, with provenance/freshness, 15-day p10/p50/p90 rainfall outlook, tide
+  sparkline, and context warnings. Cached and hidden automatically when
+  unavailable; consumes live API data only (no ARUS runtime dependency).
 
 ### Security
 

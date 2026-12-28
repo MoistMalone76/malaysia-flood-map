@@ -13,6 +13,7 @@ tiles, and libraries from third parties under their own terms:
 | data.gov.my APIs | Fallback gauges (`flood-warning`), MET warnings (`weather/warning`), station coordinates | Malaysia open data portal (api.data.gov.my) |
 | Open-Meteo APIs | Hourly precipitation, current wind/temperature | CC BY 4.0 — open-meteo.com |
 | Climaterisk point layer (optional) | Selangor flood-prone points via the proxy or hourly snapshot | climaterisk.analitik.my |
+| ARUS / MATA public context API (optional) | Basin context, 15-day ensemble outlook, tide and warnings via `arus.mata.ngo/api/v1/context` / hourly snapshot | ARUS project by Farhan Syah / MATA — github.com/farhan-syah/arus (Apache-2.0; API data only, no ARUS code bundled) |
 
 Map attributions are also shown in the map corner at runtime, as required by
 the tile providers.

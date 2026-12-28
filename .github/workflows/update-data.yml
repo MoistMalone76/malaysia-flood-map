@@ -1,8 +1,9 @@
 name: Update live JPS snapshot
 
-# Fetches Public Infobanjir latestreadings.json hourly and commits the trimmed
-# snapshot to data/latest.json, which the hosted page reads same-origin.
-# (Public Infobanjir sends no CORS header, so browsers cannot call it directly.)
+# Fetches Public Infobanjir latestreadings.json, the Selangor flood-prone layer,
+# and the ARUS public basin context hourly, committing trimmed snapshots to data/
+# for the hosted page to read same-origin. (Public Infobanjir and the ARUS API
+# currently send no CORS headers, so browsers cannot call them directly.)
 
 on:
   schedule:
@@ -30,14 +31,17 @@ jobs:
       - name: Fetch Selangor flood-prone layer
         continue-on-error: true
         run: python scripts/update_climate.py
+      - name: Fetch ARUS basin context
+        continue-on-error: true
+        run: python scripts/update_arus.py
       - name: Commit data snapshot if changed
         run: |
-          if git diff --quiet -- data/latest.json data/selangor-flood-prone.geojson; then
+          if git diff --quiet -- data/latest.json data/selangor-flood-prone.geojson data/arus-context.json; then
             echo "No change in data snapshots"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/latest.json data/selangor-flood-prone.geojson
+          git add data/latest.json data/selangor-flood-prone.geojson data/arus-context.json
           git commit -m "data: hourly snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           git push

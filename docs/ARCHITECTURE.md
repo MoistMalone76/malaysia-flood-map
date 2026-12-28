@@ -2,7 +2,7 @@
 
 ## Overview
 
-One page, four core data jobs plus one optional layer. `flood.html` is a
+One page, four core data jobs plus two optional layers. `flood.html` is a
 single self-contained page (HTML/CSS/JS inline) built on Leaflet. On load and
 on every auto-refresh (default hourly) it fetches independent feeds and
 renders them onto one map + sidebar:
@@ -23,6 +23,12 @@ renders them onto one map + sidebar:
    `data/selangor-flood-prone.geojson`, an hourly Actions snapshot (the
    upstream feed sends no CORS header, so the hosted page cannot fetch it
    directly).
+6. **ARUS basin context (optional)** — `data/arus-context.json`, an hourly
+   Actions snapshot of the public ARUS/MATA context API (`/api/v1/context`)
+   trimmed by `scripts/update_arus.py`. The upstream API currently sends no
+   CORS header, so the hosted page reads the same-origin snapshot and tries the
+   direct API as a fallback; the card hides if neither is available. It is
+   screening context, not an official forecast or hydraulic simulation.
 
 Derived in the page/proxy: nearest-rain-station matching, rising-risk flags
 (NORMAL level but ≥11 mm/h or ≥30 mm/3h rain, using the higher of observed vs
@@ -43,6 +49,7 @@ jps_proxy.py ──► /jps JSON: gauges + nearest-rain-station match + observed
 flood.html ──► Open-Meteo hourly precipitation per gauge (batched, 429 backoff)
         ├────► Open-Meteo current wind/temperature (8 cities)
         ├────► api.data.gov.my MET warnings
+        ├────► data/arus-context.json (hourly ARUS/MATA snapshot; direct API fallback)
         └────► Leaflet map: OpenTopoMap / OSM / Esri tiles
 ```
 
@@ -76,6 +83,7 @@ Infobanjir has no open CORS API:
 | Hourly rain 1h/3h/24h + chart | Yes, always | Open-Meteo **model** precipitation, not a measurement at the gauge |
 | Wind, temperature, MET warnings | Yes, always | Open-Meteo / data.gov.my, keyless |
 | Selangor flood-prone points (optional) | Hourly snapshot / live with proxy | `data/selangor-flood-prone.geojson` snapshot; proxy serves upstream live |
+| ARUS basin context (optional) | Hourly snapshot / direct fallback | `data/arus-context.json` snapshot; 15-day p10/p50/p90 outlook, tide, warnings; screening only |
 | Level trend/increment | Proxy: no; snapshot/historical: yes | Proxy HTML scrape lacks trend; `latestreadings.json` snapshot and historical feed include it |
 | Map tiles | Static | OpenTopoMap/OSM/Esri tiles; terrain doesn't change |
 
