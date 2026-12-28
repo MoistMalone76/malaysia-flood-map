@@ -5,7 +5,7 @@ so the hosted (GitHub Pages) copy of the map has live data without a local proxy
 
 Usage: python scripts/update_data.py
 """
-import json, math, os, sys, urllib.request
+import json, math, os, sys, time, urllib.request
 
 SRC = "https://publicinfobanjir.water.gov.my/wp-content/themes/enlighten/data/latestreadings.json"
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "latest.json")
@@ -49,9 +49,23 @@ def trim_rows(rows):
     return out
 
 
+def fetch_raw(retries=3):
+    """Fetch the upstream JSON with small retries for transient network/HTTP errors."""
+    last = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(SRC, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except Exception as e:
+            last = e
+            if attempt + 1 < retries:
+                time.sleep(2 * (attempt + 1))
+    raise last
+
+
 def main():
-    req = urllib.request.Request(SRC, headers={"User-Agent": "Mozilla/5.0"})
-    raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", errors="replace")
+    raw = fetch_raw()
     out = trim_rows(validate_rows(json.loads(raw)))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:

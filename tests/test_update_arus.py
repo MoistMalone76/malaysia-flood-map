@@ -31,7 +31,7 @@ VALID = {
         "is_stale": False,
         "antecedent_rain_mm": 299.5,
         "wgs84_bounds": [101.339, 2.625, 101.961, 3.245],
-        "observed_gauges": [],
+        "observed_gauges": [{"station_id": "g1"}, {"station_id": "g2"}],
         "ensemble_15d": {
             "model": "GFS Ensemble",
             "members": 30,
@@ -69,6 +69,8 @@ class TestTrimContext(unittest.TestCase):
         self.assertEqual(out["spatial_rain_grid"]["max_mm"], 2.5)
         self.assertEqual(out["spatial_rain_grid"]["mean_mm"], 1.0)
         self.assertEqual(len(out["warnings"]), 1)
+        self.assertEqual(out["observed_count"], 2)
+        self.assertNotIn("observed_gauges", out)
         self.assertNotIn("unused_huge_field", out)
         self.assertNotIn("hourly_mm", out["spatial_rain_grid"])
         self.assertTrue(out["fetched_at"].endswith("Z"))
@@ -99,6 +101,7 @@ class TestTrimContext(unittest.TestCase):
         }}
         out = ua.trim_context(payload)
         self.assertNotIn("antecedent_rain_mm", out)
+        self.assertNotIn("observed_count", out)
         self.assertEqual(out["hourly_tide_m"], [1.5])
         self.assertEqual(out["spatial_rain_grid"]["max_mm"], 2.0)
 

@@ -1,8 +1,24 @@
 """Deterministic, offline tests for scripts/update_data.py trimming."""
-import os, sys, unittest
+import os, sys, unittest, urllib.error
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+import update_data as ud  # noqa: E402
 from update_data import num, trim_rows, validate_rows  # noqa: E402
+
+
+class _FakeResp:
+    def __init__(self, body):
+        self._body = body
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
 
 
 class TestNum(unittest.TestCase):
@@ -63,6 +79,22 @@ class TestTrimRows(unittest.TestCase):
         rows = ["bad", None, {"station_name": "S", "latitude": 3.1, "longitude": 101.7}]
         out = trim_rows(rows)
         self.assertEqual([r["station_name"] for r in out], ["S"])
+
+
+class TestFetchRaw(unittest.TestCase):
+    def test_retries_transient_failure_and_closes_response(self):
+        with patch.object(ud.urllib.request, "urlopen", side_effect=[urllib.error.URLError("temporary"), _FakeResp(b"[]")]) as open_mock, \
+             patch.object(ud.time, "sleep") as sleep_mock:
+            self.assertEqual(ud.fetch_raw(), "[]")
+        self.assertEqual(open_mock.call_count, 2)
+        sleep_mock.assert_called_once()
+
+    def test_raises_after_retries_exhausted(self):
+        with patch.object(ud.urllib.request, "urlopen", side_effect=urllib.error.URLError("down")) as open_mock, \
+             patch.object(ud.time, "sleep"):
+            with self.assertRaises(urllib.error.URLError):
+                ud.fetch_raw()
+        self.assertEqual(open_mock.call_count, 3)
 
 
 if __name__ == "__main__":

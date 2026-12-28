@@ -137,7 +137,7 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 .arus-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 .72rem var(--sans);margin:8px 0 4px}
 .arus-section-title span{font:600 .6rem var(--mono);color:var(--dim);text-align:right}
 .arus-chart svg,.arus-tide svg{display:block;width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
-.arus-days{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:5px}
+.arus-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:4px;margin-top:5px}
 .arus-day{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 5px;text-align:center;min-width:0}
 .arus-day span{display:block;font:600 .56rem var(--mono);color:var(--dim)}
 .arus-day b{display:block;font:700 .68rem var(--mono);margin-top:1px}
@@ -164,7 +164,7 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
   .legend-extra{display:none}
   .settings-panel{display:none}
   body.settings-open .settings-backdrop{display:block;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55)}
-  body.settings-open .settings-panel{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1250;flex-direction:column;align-items:stretch;gap:12px;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border:1px solid var(--line2);border-bottom:none;border-radius:18px 18px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.55);font:600 .8rem var(--sans)}
+  body.settings-open .settings-panel{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1250;flex-direction:column;align-items:stretch;gap:12px;max-height:82vh;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border:1px solid var(--line2);border-bottom:none;border-radius:18px 18px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.55);font:600 .8rem var(--sans)}
   body.settings-open .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 .9rem var(--sans)}
   body.settings-open .set-row{justify-content:space-between;gap:10px;min-height:44px}
   body.settings-open .set-row>label,body.settings-open .check-label{font-size:.82rem}
@@ -173,7 +173,10 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
   body.settings-open .rain-scale{flex-wrap:wrap;justify-content:flex-end}
   .btn,select.interval{min-height:44px;padding:9px 14px;font-size:.8rem}
   #gaugeSearch,#proxyUrl{font-size:16px;min-height:44px}
-  .app{grid-template-columns:1fr;grid-template-rows:minmax(180px,42dvh) minmax(0,1fr);height:auto;flex:1 1 auto;min-height:0}
+  .app{grid-template-columns:1fr;grid-template-rows:minmax(180px,42vh) minmax(0,1fr);grid-template-rows:minmax(180px,42dvh) minmax(0,1fr);height:auto;flex:1 1 auto;min-height:0}
+  .leaflet-container .leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:42px!important;font-size:22px!important}
+  .leaflet-container a.leaflet-popup-close-button{width:44px!important;height:44px!important;line-height:40px!important;font-size:28px!important;padding:0!important}
+  .arus-mini-head{flex-wrap:wrap}
   .side{max-height:none;min-height:0;overflow-y:auto;border-left:none;border-top:1px solid var(--line);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   .gauge-list,.warn-list{max-height:none;overflow:visible}
   .near-list{max-height:none;overflow:visible}
@@ -205,14 +208,24 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 }
 @media(max-width:480px){
   .date-badge{display:none}
-  .status-pill{font-size:.56rem;padding:3px 7px}
+  .status-pill{font-size:.62rem;padding:3px 7px}
+}
+@media(max-width:420px){
+  .brand-txt{display:none}
+  .brand{flex:0 0 auto}
+  .tb-stats{margin-left:auto}
+}
+@media(max-width:900px) and (max-height:520px) and (orientation:landscape){
+  body{height:auto;min-height:100vh;min-height:100dvh;overflow:auto}
+  .app{flex:none;height:auto;overflow:visible;grid-template-rows:45vh minmax(320px,auto);grid-template-rows:45dvh minmax(320px,auto)}
+  .side{overflow:visible}
 }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand">
+    <div class="brand" role="group" aria-label="Malaysia Live Flood Map">
       <span class="brand-mark" aria-hidden="true">F</span>
       <span class="brand-txt"><b>Malaysia Live Flood Map</b><small>Terrain + JPS gauges + wind/rain + warnings · single file</small></span>
     </div>
@@ -225,7 +238,7 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
       <span class="tb-clock" id="tbClock" title="Current time (Malaysia, MYT)">--:--:-- MYT</span>
       <button type="button" class="btn primary" id="refreshBtn" aria-label="Refresh data">↻ <span class="btn-label">Refresh</span></button>
       <button type="button" class="btn" id="shareBtn" aria-label="Copy link to this view">🔗 <span class="btn-label">Copy link</span></button>
-      <button type="button" class="btn settings-btn" id="settingsBtn" aria-controls="settingsPanel" aria-expanded="false" aria-label="Map settings">⚙ <span class="btn-label">Settings</span></button>
+      <button type="button" class="btn settings-btn" id="settingsBtn" aria-controls="settingsPanel" aria-haspopup="dialog" aria-expanded="false" aria-label="Map settings">⚙ <span class="btn-label">Settings</span></button>
     </div>
   </div>
   <div class="legend-bar">
@@ -236,7 +249,7 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
       <span class="legend-item legend-extra" style="color:var(--dim2)">Map shows Alert, Danger &amp; heavy-rain gauges only</span>
     </div>
     <span class="disclaimer">Screening data only — follow official JPS/MET warnings.</span>
-    <div class="settings-panel" id="settingsPanel" aria-label="Map settings">
+    <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="Map settings" aria-modal="false">
       <div class="sheet-head"><b>Map settings</b><button type="button" class="btn primary" id="settingsClose">Done</button></div>
       <div class="set-row">
         <label for="interval">Auto-refresh</label>
@@ -355,8 +368,22 @@ function fetchTimeout(ms){ const c=new AbortController(); setTimeout(()=>c.abort
 function popupOpts(){ return {maxWidth: Math.min(280, Math.max(180, window.innerWidth - 48))}; }
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-// Parse a naive MYT timestamp ("YYYY-MM-DD HH:MM[:SS]") to epoch ms.
-function mytNaive(s){ if(!s) return NaN; s=String(s).trim(); if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(s)) s+=':00'; return Date.parse(s.replace(' ','T')+'+08:00'); }
+// Normalize Public Infobanjir's DD/MM/YYYY HH:MM and ISO dates to a sortable
+// naive MYT string ("YYYY-MM-DD HH:MM").
+function normDateTime(s){
+  if(!s) return '';
+  const m=String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{2}:\d{2})(?::\d{2})?)?/);
+  if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}${m[4]?' '+m[4]:''}`;
+  return String(s).trim();
+}
+// Parse a naive MYT timestamp (YYYY-MM-DD HH:MM[:SS] or DD/MM/YYYY HH:MM) to epoch ms.
+function mytNaive(s){
+  if(!s) return NaN;
+  const str=normDateTime(s);
+  const m=str.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if(m) return Date.UTC(+m[1], +m[2]-1, +m[3], +m[4]-8, +m[5], +(m[6]||0));
+  return Date.parse(str);
+}
 // Readable view state from the URL hash: #lat=..&lon=..&z=..&b=sat&rain=1&climate=1&g=<station_id>
 function parseHash(){
   const p=new URLSearchParams(location.hash.replace(/^#/,''));
@@ -395,10 +422,15 @@ function shareLink(){
 // Header pill: Live / Stale / Historical, from the gauge source and newest reading age.
 function updateStatusPill(latest, live){
   const pill=$('statusPill'), txt=$('statusPillTxt');
+  const cached=/\bcached\b/i.test(gaugeSource) && !live;
   let cls='hist', label='Historical', detail='Historical api.data.gov.my feed (stopped updating Feb 2024).';
   const t=mytNaive(latest);
   const ageH=Number.isFinite(t)?(Date.now()-t)/3600000:null;
-  if(live){
+  if(cached){
+    cls='stale';
+    label='Cached';
+    detail='Cached gauge snapshot'+(ageH!=null?' ('+Math.round(ageH)+' h old)':'')+'. Latest reading '+latest+' MYT.';
+  } else if(live){
     if(ageH!=null && ageH<=3){ cls='live'; label='Live'; detail='Live gauge data. Latest reading '+latest+' MYT.'; }
     else { cls='stale'; label='Stale'; detail='Gauge snapshot is old'+(ageH!=null?' ('+Math.round(ageH)+' h)':'')+'. Latest reading '+latest+' MYT.'; }
   }
@@ -520,18 +552,30 @@ let warnings = [];
 let windData = {};
 let lastFetch = 0;
 
-let gaugeSource = 'api.data.gov.my (historical)';
+let gaugeSource = 'Loading gauge data…';
+const DEFAULT_PROXY = 'http://127.0.0.1:8899/jps';
+// GitHub Pages cannot reach a visitor's loopback proxy; skip the default 127.0.0.1
+// attempt on hosted HTTPS pages unless the visitor explicitly changes the URL.
+const HOSTED_PAGE = location.protocol==='https:' || location.hostname.endsWith('.github.io');
+function effectiveProxyUrl(){
+  const v = ($('proxyUrl').value||'').trim();
+  if(!v) return '';
+  if(HOSTED_PAGE && v===DEFAULT_PROXY) return '';
+  return v;
+}
+function normalizeGauge(g){
+  return Object.assign({}, g, {
+    water_level_update_datetime: normDateTime(g && g.water_level_update_datetime),
+    rainfall_updated: g && g.rainfall_updated ? normDateTime(g.rainfall_updated) : (g && g.rainfall_updated)
+  });
+}
 
 // Map a latestreadings.json snapshot row (data/latest.json, trimmed by
 // scripts/update_data.py) onto the gauge shape the rest of the page expects,
 // then attach each gauge's nearest rain station from the same snapshot.
 function mapSnapshot(rows){
   const num = v => (v==null || v===-9999) ? null : v;
-  const dmy = s => { // "27/12/2026 14:30" -> "2026-12-27 14:30" (sortable/displayable)
-    if(!s) return null;
-    const m = String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}:\d{2}))?/);
-    return m ? `${m[3]}-${m[2]}-${m[1]}${m[4]?' '+m[4]:''}` : s;
-  };
+  const dmy = s => normDateTime(s) || null;
   // Indicator: use the feed's severity when valid; for Error/empty rows derive from
   // thresholds (level vs danger/warning/alert); if that is impossible, drop the row
   // (return null) rather than mislabelling a possibly-broken station as NORMAL.
@@ -584,8 +628,8 @@ function mapSnapshot(rows){
   return gaugesOut;
 }
 async function fetchGauges(){
-  const proxyUrl = ($('proxyUrl').value||'').trim();
-  lsSet('proxyUrl', proxyUrl);
+  const proxyUrl = effectiveProxyUrl();
+  lsSet('proxyUrl', ($('proxyUrl').value||'').trim());
   if(proxyUrl){
     try {
       const r = await fetch(proxyUrl, {cache:'no-store', signal: fetchTimeout(3000)});
@@ -601,7 +645,7 @@ async function fetchGauges(){
   // Hosted live snapshot: data/latest.json committed hourly by GitHub Actions
   // (same-origin on GitHub Pages; fails harmlessly when opened as a local file).
   try {
-    const r = await fetch('data/latest.json', {cache:'no-store'});
+    const r = await fetch('data/latest.json', {cache:'no-store', signal: fetchTimeout(15000)});
     if(r.ok){
       const rows = await r.json();
       if(Array.isArray(rows) && rows.length){
@@ -611,7 +655,7 @@ async function fetchGauges(){
     }
   } catch(e){ console.warn('snapshot unavailable', e); }
   gaugeSource = 'api.data.gov.my (historical)';
-  const r = await fetch('https://api.data.gov.my/flood-warning/?limit=10000');
+  const r = await fetch('https://api.data.gov.my/flood-warning/?limit=10000', {signal: fetchTimeout(15000)});
   if(!r.ok) throw new Error('gauge HTTP '+r.status);
   const data = await r.json();
   return Array.isArray(data)?data:(data.data||[]);
@@ -645,7 +689,7 @@ async function fetchHourlyRain(list){
         if(attempt>0) await new Promise(res=>setTimeout(res, Math.max(retryAfterMs, Math.min(15000, 1000*Math.pow(2,attempt-1)))));
         retryAfterMs = 0;
         let r = null;
-        try { r = await fetch(url); } catch(e){ console.warn('hourly rain fetch failed', e); }
+        try { r = await fetch(url, {signal: fetchTimeout(15000)}); } catch(e){ console.warn('hourly rain fetch failed', e); }
         if(r && r.ok){ d = await r.json(); break; }
         if(r && r.status!==429 && r.status<500) break; // non-retryable
         if(r){
@@ -706,12 +750,14 @@ function renderGauges(){
   $('tbGauges').innerHTML=(gauges.length)+' gauges';
   $('tbDanger').innerHTML=(counts.DANGER||0)+' danger';
 
-  // data date = most recent update among gauges
-  const dates = gauges.map(g=>g.water_level_update_datetime).filter(Boolean).sort();
-  const latest = dates.length?dates[dates.length-1]:'--';
+  // data date = most recent update among gauges (select by parsed timestamp, not string sort)
+  const dated = gauges.map(g=>({iso:normDateTime(g.water_level_update_datetime), t:mytNaive(g.water_level_update_datetime)}))
+    .filter(x=>x.iso && Number.isFinite(x.t)).sort((a,b)=>a.t-b.t);
+  const latest = dated.length ? dated[dated.length-1].iso : '--';
   $('dataDate').textContent = latest;
   const live = gaugeSource.startsWith('Live');
-  $('tbDate').textContent = (live?'Gauge data (live): ':'Gauge data (historical): ')+(latest?latest.slice(0,10):'--');
+  const sourceKind = /historical/i.test(gaugeSource) ? 'historical' : (/\bcached\b/i.test(gaugeSource) && !live ? 'cached' : 'live');
+  $('tbDate').textContent = `Gauge data (${sourceKind}): `+(latest && latest!=='--'?latest.slice(0,10):'--');
   $('dataSource').textContent = gaugeSource;
   updateStatusPill(latest, live);
 
@@ -809,6 +855,8 @@ function normalizeArus(ctx){
   }).filter(w=>w && w.summary);
   const cycleMs=ctx.cycle_iso?Date.parse(ctx.cycle_iso):NaN;
   const ageSeconds=arusNum(ctx.age_seconds)!=null?arusNum(ctx.age_seconds):(Number.isFinite(cycleMs)?Math.max(0,(Date.now()-cycleMs)/1000):null);
+  const obsRaw=arusNum(ctx.observed_count);
+  const observedCount=obsRaw!=null?Math.max(0,Math.round(obsRaw)):(Array.isArray(ctx.observed_gauges)?ctx.observed_gauges.length:null);
   return {
     basinId:String(ctx.basin_id||'').slice(0,80),
     cycleIso:ctx.cycle_iso||null,
@@ -817,7 +865,7 @@ function normalizeArus(ctx){
     isStale:!!ctx.is_stale || (ageSeconds!=null && ageSeconds>6*3600),
     antecedentRain:arusNum(ctx.antecedent_rain_mm),
     gridMax, gridMean:gridCount?gridSum/gridCount:null,
-    observedCount:Array.isArray(ctx.observed_gauges)?ctx.observed_gauges.length:null,
+    observedCount,
     ensemble, tide, warnings
   };
 }
@@ -843,10 +891,10 @@ function arusRainChart(days){
       <polygon points="${band}" fill="rgba(56,189,248,.18)"/>
       <polyline points="${line('p50')}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       <circle cx="${x(n-1).toFixed(1)}" cy="${y(last.p50).toFixed(1)}" r="2.5" fill="#38bdf8"/>
-      <text x="${padX}" y="${H-5}" fill="#8598aa" font-size="8" font-family="monospace">${shortDay(first.day)}</text>
-      <text x="${W-padX}" y="${H-5}" fill="#8598aa" font-size="8" font-family="monospace" text-anchor="end">${shortDay(last.day)}</text>
+      <text x="${padX}" y="${H-5}" fill="#8598aa" font-size="10" font-family="monospace">${shortDay(first.day)}</text>
+      <text x="${W-padX}" y="${H-5}" fill="#8598aa" font-size="10" font-family="monospace" text-anchor="end">${shortDay(last.day)}</text>
     </svg>
-    <div class="arus-days">${days.slice(0,4).map(d=>`<div class="arus-day"><span>${esc(String(d.day).slice(5))}</span><b>${esc(fmtNum(d.p50))} mm</b></div>`).join('')}</div>
+    <div class="arus-days" role="list" aria-label="Daily median rainfall">${days.map(d=>`<div class="arus-day" role="listitem"><span>${esc(String(d.day).slice(5))}</span><b>${esc(fmtNum(d.p50))} mm</b></div>`).join('')}</div>
   </div>`;
 }
 function arusTideSpark(tide){
@@ -872,13 +920,18 @@ function renderArus(view, cached){
   if(!view){ card.hidden=true; return; }
   card.hidden=false;
   const fresh=$('arusFresh');
-  fresh.textContent=cached?'CACHED':(view.isStale?'STALE':'FRESH');
-  fresh.className='arus-badge '+((cached||view.isStale)?'stale':'fresh');
+  // Recompute age from the ARUS cycle at render time so cached views don't freeze
+  // at the age they had when first stored.
+  const cycleMs=view.cycleIso?Date.parse(view.cycleIso):NaN;
+  const ageSeconds=Number.isFinite(cycleMs)?Math.max(0,(Date.now()-cycleMs)/1000):view.ageSeconds;
+  const stale=!!view.isStale || (ageSeconds!=null && ageSeconds>6*3600);
+  fresh.textContent=cached?'CACHED':(stale?'STALE':'FRESH');
+  fresh.className='arus-badge '+((cached||stale)?'stale':'fresh');
   const basin=view.basinId?view.basinId.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):'ARUS basin';
   const meta=[];
   if(view.cycleIso) meta.push(`<span>Cycle <b>${esc(fmtStamp(view.cycleIso))}</b></span>`);
   if(view.validUntilIso) meta.push(`<span>Valid to <b>${esc(fmtStamp(view.validUntilIso))}</b></span>`);
-  const age=fmtAge(view.ageSeconds);
+  const age=fmtAge(ageSeconds);
   if(age) meta.push(`<span>${esc(age)}</span>`);
   const stats=[];
   if(view.antecedentRain!=null) stats.push(`<div class="arus-stat"><span>Antecedent rain</span><b>${esc(fmtNum(view.antecedentRain))} mm</b></div>`);
@@ -994,7 +1047,7 @@ function toggleRainStations(){
 
 let climateData = null;
 async function fetchClimate(){
-  const proxyBase = ($('proxyUrl').value||'').trim().replace(/\/jps\/?$/,'');
+  const proxyBase = effectiveProxyUrl().replace(/\/jps\/?$/,'');
   if(proxyBase){
     try {
       const r = await fetch(proxyBase+'/climaterisk', {cache:'no-store', signal: fetchTimeout(3000)});
@@ -1050,7 +1103,7 @@ async function refreshAll(){
   $('refreshBtn').disabled=true;
   $('statusLine').innerHTML='<span class="spinner"></span>Refreshing…';
   const tasks = [
-    fetchGauges().then(async d=>{gauges=d;renderGauges();await fetchHourlyRain(gauges);lsSet('gauges',{t:Date.now(),d});renderGauges();}).catch(e=>{console.warn(e);const c=lsGet('gauges');if(c){gauges=c.d;renderGauges();toast('Gauge fetch failed — showing cached');}else {$('gaugeList').innerHTML='<div class="empty">Gauge fetch failed: '+esc(String(e).slice(0,120))+'</div>';}}),
+    fetchGauges().then(async d=>{gauges=d.map(normalizeGauge);renderGauges();await fetchHourlyRain(gauges);lsSet('gauges',{t:Date.now(),d:gauges,source:gaugeSource});renderGauges();}).catch(e=>{console.warn(e);const c=lsGet('gauges');if(c && Array.isArray(c.d) && c.d.length){gauges=c.d;gaugeSource=(typeof c.source==='string'&&c.source)?c.source:'Cached gauge snapshot';renderGauges();toast('Gauge fetch failed — showing cached');}else {$('gaugeList').innerHTML='<div class="empty">Gauge fetch failed: '+esc(String(e).slice(0,120))+'</div>';}}),
     fetchWarnings().then(d=>{warnings=d;lsSet('warnings',{t:Date.now(),d});renderWarnings();}).catch(e=>{console.warn(e);const c=lsGet('warnings');if(c){warnings=c.d;renderWarnings();}}),
     fetchArus().then(view=>{arusData=view;lsSet('arus',{t:Date.now(),d:view});renderArus(view,false);}).catch(e=>{
       console.warn('ARUS context unavailable', e);
@@ -1173,11 +1226,18 @@ $('nearResults').addEventListener('click', e=>{
   else toast('That gauge is no longer in the data');
 });
 
-// Mobile settings bottom sheet
+// Mobile settings bottom sheet (modal dialog with focus containment)
 const settingsBtn=$('settingsBtn'), settingsPanel=$('settingsPanel');
+const appEl=document.querySelector('.app');
+function settingsFocusables(){
+  return Array.from(settingsPanel.querySelectorAll('button:not([disabled]),select:not([disabled]),input:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])'))
+    .filter(el=>el.getClientRects().length>0);
+}
 function setSettings(open){
   document.body.classList.toggle('settings-open', open);
   settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  settingsPanel.setAttribute('aria-modal', open ? 'true' : 'false');
+  if(appEl) appEl.inert = open;
   if(open){ setTimeout(()=>{ if($('settingsClose')) $('settingsClose').focus(); }, 0); }
   else if(settingsPanel.contains(document.activeElement)) settingsBtn.focus();
 }
@@ -1185,16 +1245,37 @@ settingsBtn.addEventListener('click',()=>setSettings(!document.body.classList.co
 $('settingsClose').addEventListener('click',()=>setSettings(false));
 $('settingsBackdrop').addEventListener('click',()=>setSettings(false));
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape' && document.body.classList.contains('settings-open')) setSettings(false);
+  if(!document.body.classList.contains('settings-open')) return;
+  if(e.key==='Escape'){ setSettings(false); return; }
+  if(e.key==='Tab'){
+    const f=settingsFocusables();
+    if(!f.length) return;
+    const first=f[0], last=f[f.length-1];
+    if(e.shiftKey && (document.activeElement===first || !settingsPanel.contains(document.activeElement))){
+      e.preventDefault(); last.focus();
+    } else if(!e.shiftKey && (document.activeElement===last || !settingsPanel.contains(document.activeElement))){
+      e.preventDefault(); first.focus();
+    }
+  }
 });
 
 setInterval(()=>{$('tbClock').textContent=fmtTime(new Date())+' MYT'},1000);
 
-// load cached
-const cg=lsGet('gauges');if(cg){gauges=cg.d;renderGauges();}
-const cw=lsGet('warnings');if(cw){warnings=cw.d;renderWarnings();}
-const cwind=lsGet('wind');if(cwind){windData=cwind.d;renderWind();}
-const carus=lsGet('arus');if(carus && carus.d){arusData=carus.d;renderArus(carus.d,true);}
+// load cached (validate shapes so corrupt/old cache can't stop startup)
+const cg=lsGet('gauges');
+if(cg && Array.isArray(cg.d) && cg.d.length){
+  gauges=cg.d;
+  gaugeSource=(typeof cg.source==='string'&&cg.source)?cg.source:'Cached gauge snapshot';
+  try{ renderGauges(); }catch(e){ console.warn('cached gauges invalid', e); gauges=[]; }
+}
+const cw=lsGet('warnings');
+if(cw && Array.isArray(cw.d)){ warnings=cw.d; renderWarnings(); }
+const cwind=lsGet('wind');
+if(cwind && cwind.d && typeof cwind.d==='object'){ windData=cwind.d; renderWind(); }
+const carus=lsGet('arus');
+if(carus && carus.d && typeof carus.d==='object' && Array.isArray(carus.d.ensemble) && Array.isArray(carus.d.tide) && Array.isArray(carus.d.warnings)){
+  arusData=carus.d; renderArus(carus.d,true);
+}
 const pu = lsGet('proxyUrl'); if(pu) $('proxyUrl').value = pu;
 $('climateToggle').checked = H0.climate!=null ? H0.climate==='1' : !!lsGet('climateToggle');
 $('climateToggle').addEventListener('change', ()=>{toggleClimate();updateHash();});

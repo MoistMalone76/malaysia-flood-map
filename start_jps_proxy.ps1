@@ -5,14 +5,21 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -Path $PSScriptRoot
 
-# Free port 8899 if an old proxy instance is still running.
+# Free port 8899 only if an old jps_proxy.py instance is still running.
 $listeners = Get-NetTCPConnection -State Listen -LocalPort 8899 -ErrorAction SilentlyContinue
 foreach ($listener in $listeners) {
     try {
-        Stop-Process -Id $listener.OwningProcess -Force -ErrorAction Stop
-        Write-Host "Stopped old proxy process $($listener.OwningProcess) on port 8899."
+        $proc = Get-CimInstance Win32_Process -Filter "ProcessId=$($listener.OwningProcess)" -ErrorAction SilentlyContinue
+        if ($proc -and $proc.CommandLine -match 'jps_proxy\.py') {
+            Stop-Process -Id $listener.OwningProcess -Force -ErrorAction Stop
+            Write-Host "Stopped old proxy process $($listener.OwningProcess) on port 8899."
+        } else {
+            Write-Warning "Port 8899 is in use by another process (PID $($listener.OwningProcess)); not stopping it."
+            exit 1
+        }
     } catch {
-        Write-Warning "Could not stop process $($listener.OwningProcess): $_"
+        Write-Warning "Could not inspect/stop process $($listener.OwningProcess): $_"
+        exit 1
     }
 }
 

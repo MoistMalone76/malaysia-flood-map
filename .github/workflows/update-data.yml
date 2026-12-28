@@ -27,6 +27,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch and trim latest readings
+        continue-on-error: true
         run: python scripts/update_data.py
       - name: Fetch Selangor flood-prone layer
         continue-on-error: true
@@ -44,4 +45,16 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/latest.json data/selangor-flood-prone.geojson data/arus-context.json
           git commit -m "data: hourly snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          for attempt in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            echo "Push rejected; rebasing fresh snapshots on origin/main (attempt $attempt)"
+            git fetch origin
+            if ! git rebase -X theirs origin/main; then
+              git rebase --abort || true
+              exit 1
+            fi
+            sleep 3
+          done
+          exit 1

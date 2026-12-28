@@ -43,7 +43,7 @@ It is built for answering three questions at a glance:
 - **MYT times** — the clock, status line, toasts, and gauge popup/card times all use Malaysia time (MYT) and carry the label. The status pill stays visible on phones.
 - **Shareable link** — the map view (centre, zoom, basemap, rain and flood-prone layers, selected gauge) is kept in the URL hash. "Copy link" copies it, and opening a link restores that view.
 - **Auto-refresh** — 15 min / 30 min / 1 h (default) / 2 h / manual, with countdown; last-good data is cached in `localStorage` so a failed refresh never blanks the page.
-- **Phone layout** — the sidebar stacks below the map on narrow screens, map controls move into a bottom settings sheet, inputs/buttons meet touch-size guidelines, and gauge cards are keyboard-accessible buttons.
+- **Phone layout** — the sidebar stacks below the map on narrow screens, map controls move into a modal bottom settings sheet with focus containment, inputs/buttons/map controls meet touch-size guidelines, short landscape screens scroll naturally, and gauge cards are keyboard-accessible buttons.
 
 ![Gauge popup with hourly rain chart](docs/screenshots/02-gauge-popup.png)
 
@@ -69,8 +69,11 @@ only internet access for map tiles and APIs.
   Because the snapshot is served same-origin, the hosted page (and a local HTTP
   server) shows **live** gauges for every visitor — no local proxy required.
   Freshness is hourly (workflow cadence; newest station time is shown in the header).
-- If the snapshot is missing/stale, the page falls back to `api.data.gov.my/flood-warning`,
-  which stopped updating on 23 Feb 2024 (**historical**).
+- If the snapshot is present but old, the page keeps showing it and marks gauges
+  **Stale** rather than switching to the old feed. Only if the snapshot is
+  missing or empty does it fall back to `api.data.gov.my/flood-warning`, which
+  stopped updating on 23 Feb 2024 (**historical**). Last-good data is cached in
+  `localStorage` and labeled **Cached** when a refresh fails.
 - The optional Selangor flood-prone layer comes from `data/selangor-flood-prone.geojson`,
   an hourly Actions snapshot of Climaterisk's points feed; the local proxy serves it
   live at `/climaterisk` when reachable, otherwise the page uses the snapshot.
@@ -79,6 +82,9 @@ only internet access for map tiles and APIs.
   has no CORS header for browser fetch); the page tries the direct API as a
   fallback. The card hides cleanly when no snapshot or API is available.
 - Wind, rain, warnings, and the hourly rain charts are always live.
+- On hosted HTTPS pages, the default `127.0.0.1` proxy URL is skipped
+  automatically so visitors don't wait for a failed loopback request; a custom
+  proxy URL entered in Settings is still tried.
 - Opening `flood.html` directly as a local file (`file://`) cannot fetch the
   same-origin snapshots, so it falls back to the historical feed; run the proxy
   below or use the local HTTP server for live data.

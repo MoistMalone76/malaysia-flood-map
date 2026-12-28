@@ -86,7 +86,12 @@ def trim_context(payload):
             out["wgs84_bounds"] = nums
 
     observed = ctx.get("observed_gauges")
-    out["observed_gauges"] = observed[:50] if isinstance(observed, list) else []
+    if isinstance(observed, list):
+        out["observed_count"] = len(observed)
+    else:
+        count = _num(ctx.get("observed_count"))
+        if count is not None:
+            out["observed_count"] = max(0, int(count))
 
     ens = ctx.get("ensemble_15d")
     if isinstance(ens, dict) and isinstance(ens.get("days"), list):

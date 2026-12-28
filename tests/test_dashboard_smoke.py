@@ -172,9 +172,31 @@ class TestDashboardStructure(unittest.TestCase):
         self.assertIn("font-size:16px", self.html)
         self.assertIn("overflow-wrap:anywhere", self.html)
         self.assertIn("  .gauge-list,.warn-list{max-height:none;overflow:visible}", self.html)
+        # Mobile topbar/landscape/touch targets and modal settings semantics.
+        self.assertIn("@media(max-width:420px)", self.html)
+        self.assertIn("orientation:landscape", self.html)
+        self.assertIn("leaflet-control-zoom a{width:44px", self.html)
+        self.assertIn('role="dialog" aria-label="Map settings"', self.html)
+        self.assertIn("document.body.classList.contains('settings-open')", self.html)
         # Gauge cards are real buttons for keyboard/touch accessibility.
         self.assertIn('<button type="button" class="gauge ${ind}"', self.html)
         self.assertNotIn('<div class="gauge ${ind}"', self.html)
+
+    def test_dates_status_pill_and_optional_layers_handle_failure(self):
+        # JPS proxy uses DD/MM/YYYY; snapshot uses ISO. Both must parse and sort numerically.
+        self.assertIn("function normDateTime(", self.inline_js)
+        self.assertIn("function mytNaive(", self.inline_js)
+        self.assertIn("Number.isFinite(x.t)).sort((a,b)=>a.t-b.t)", self.inline_js)
+        # Cached gauges keep their source instead of being mislabeled historical.
+        self.assertIn("source:gaugeSource", self.inline_js)
+        self.assertIn("Cached gauge snapshot", self.inline_js)
+        # Hosted pages skip the default loopback proxy; fetches always have timeouts.
+        self.assertIn("function effectiveProxyUrl(", self.inline_js)
+        self.assertIn("HOSTED_PAGE", self.inline_js)
+        self.assertIn("fetchTimeout(15000)", self.inline_js)
+        # Cached ARUS age is recalculated at render time; caches are shape-checked.
+        self.assertIn("const ageSeconds=Number.isFinite(cycleMs)", self.inline_js)
+        self.assertIn("Array.isArray(carus.d.ensemble)", self.inline_js)
 
     def test_arus_context_is_optional_live_and_escaped(self):
         self.assertIn('fetchTimeout(8000)', self.inline_js)

@@ -18,10 +18,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 - Offline smoke tests for the dashboard page, data snapshots, local static
   serving, and test CI workflow.
 - Data Source & Freshness dashboard heading link to the README section.
-- Optional **ARUS Basin Context** card fetched live from the public ARUS/MATA
-  API, with provenance/freshness, 15-day p10/p50/p90 rainfall outlook, tide
-  sparkline, and context warnings. Cached and hidden automatically when
-  unavailable; consumes live API data only (no ARUS runtime dependency).
+- Optional **ARUS Basin Context** card with provenance/freshness, 15-day
+  p10/p50/p90 rainfall outlook, tide sparkline, and context warnings, backed
+  by the hourly same-origin `data/arus-context.json` snapshot (with direct
+  public ARUS/MATA API fallback where CORS permits). Cached and hidden
+  automatically when unavailable; consumes API data only (no ARUS runtime
+  dependency).
 
 ### Security
 
@@ -47,6 +49,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 - Mobile usability: collapse map controls into a bottom settings sheet,
   enlarge touch targets and inputs (16px inputs to prevent iOS zoom), wrap
   long station/warning text, and convert gauge cards to accessible buttons.
+- Parse both `DD/MM/YYYY` and ISO gauge timestamps, select the newest gauge by
+  timestamp, and keep cached gauge snapshots labeled `Cached` instead of
+  `Historical`.
+- Recalculate cached ARUS age at render time, shape-check cached payloads,
+  add fetch timeouts to JPS snapshots/fallback and hourly-rain requests, and
+  skip the default loopback proxy attempt on hosted HTTPS pages.
+- Harden data workflow and scripts: retry Public Infobanjir fetches, keep
+  ARUS/Selangor updates independent of a JPS failure, rebase before snapshot
+  push, store only ARUS observed-gauge counts, and verify the launcher only
+  stops an existing `jps_proxy.py` process.
+- Mobile: compact topbar at ≤420px, readable ARUS charts/day list, 44px map
+  controls/popup close buttons, `vh`/`dvh` fallbacks, scrollable landscape
+  layout, and modal settings-sheet semantics with focus containment.
 
 ## [0.1.0] - 2026-12-27
 
