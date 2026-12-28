@@ -37,7 +37,7 @@ It is built for answering three questions at a glance:
 - **Terrain basemap** — OpenTopoMap by default (SRTM/Copernicus terrain), with OSM and Esri street fallbacks.
 - **Selangor flood-prone layer** — optional Climaterisk points layer for Selangor (live via the proxy, or from the hourly `data/selangor-flood-prone.geojson` snapshot on the hosted page).
 - **Auto-refresh** — 15 min / 30 min / 1 h (default) / 2 h / manual, with countdown; last-good data is cached in `localStorage` so a failed refresh never blanks the page.
-- **Phone layout** — the sidebar stacks below the map on narrow screens.
+- **Phone layout** — the sidebar stacks below the map on narrow screens, map controls move into a bottom settings sheet, inputs/buttons meet touch-size guidelines, and gauge cards are keyboard-accessible buttons.
 
 ![Gauge popup with hourly rain chart](docs/screenshots/02-gauge-popup.png)
 

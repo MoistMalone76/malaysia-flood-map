@@ -37,6 +37,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 - Fetch timeouts for upstream requests, HTML escaping of upstream text,
   handling of Error-severity/`-9999` rows in snapshots, and an auto-refresh
   countdown race.
+- Mobile layout: replace the fixed `calc(100vh - 92px)` app height with a
+  dynamic viewport flex layout, remove clipped/nested sidebar scrolling, and
+  use `viewport-fit=cover` with safe-area padding.
+- Mobile usability: collapse map controls into a bottom settings sheet,
+  enlarge touch targets and inputs (16px inputs to prevent iOS zoom), wrap
+  long station/warning text, and convert gauge cards to accessible buttons.
 
 ## [0.1.0] - 2026-12-27
 

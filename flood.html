@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Malaysia Live Flood Map & Terrain</title>
 <meta name="description" content="Single-file live flood map and terrain viewer for Malaysia. JPS river gauges, wind and rain from Open-Meteo, MET Malaysia warnings. Auto-refresh.">
 <meta name="theme-color" content="#070b10">
@@ -12,17 +12,19 @@
 <style>
 :root{--bg:#070b10;--card:#0e151d;--panel:#14202b;--line:#1c2a38;--line2:#2a3d4f;--txt:#e6eef6;--dim:#8598aa;--dim2:#6d8093;--cool:#38bdf8;--grn:#22c55e;--warn:#fbbf24;--danger:#f87171;--alert:#fb923c;--violet:#a78bfa;--mono:'Cascadia Mono',ui-monospace,'SF Mono',Consolas,monospace;--sans:'Segoe UI',system-ui,sans-serif;--shadow:0 10px 30px rgba(0,0,0,.35)}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%}
-body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px;overflow:hidden}
+html{height:100%}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px;overflow:hidden}
 :focus-visible{outline:2px solid var(--cool);outline-offset:2px;border-radius:8px}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--cool);text-decoration:none}
+input,select,button,.gauge,.legend-item,.check-label{touch-action:manipulation}
 
-.topbar{position:sticky;top:0;z-index:50;background:rgba(7,11,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.topbar-inner{padding:8px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:9px}
+.topbar{position:sticky;top:0;z-index:1300;flex:0 0 auto;background:rgba(7,11,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand-mark{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:900 1rem var(--mono);color:#06121c;background:linear-gradient(135deg,#38bdf8,#a78bfa);box-shadow:0 0 14px rgba(56,189,248,.35);flex-shrink:0}
-.brand-txt b{font-size:.9rem;letter-spacing:.2px;display:block}
+.brand-txt{min-width:0}
+.brand-txt b{font-size:.9rem;letter-spacing:.2px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-txt small{font-size:.6rem;color:var(--dim);font-family:var(--mono);letter-spacing:.4px}
 .tb-stats{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tb-chip{display:inline-flex;align-items:center;gap:5px;font:600 .62rem var(--mono);letter-spacing:.3px;color:var(--dim);border:1px solid var(--line2);background:var(--card);border-radius:99px;padding:4px 9px;white-space:nowrap}
@@ -31,23 +33,41 @@ a{color:var(--cool);text-decoration:none}
 .tb-dot.static{background:#38bdf8;box-shadow:none;animation:none}
 @keyframes pulse{70%{box-shadow:0 0 0 6px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 .tb-clock{font:700 .72rem var(--mono);color:var(--cool);letter-spacing:.5px;padding:4px 9px;border:1px solid rgba(56,189,248,.35);border-radius:99px;background:rgba(56,189,248,.08);white-space:nowrap}
-.btn{padding:4px 10px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--dim);font:600 .62rem var(--mono);letter-spacing:.3px;transition:.2s}
-.btn:hover{color:var(--txt);border-color:var(--cool)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:5px 11px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--dim);font:600 .66rem var(--mono);letter-spacing:.3px;transition:.2s}
 .btn.primary{background:var(--cool);color:#06121c;border-color:transparent;font-weight:700}
-select.interval{padding:4px 8px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 .62rem var(--mono)}
+.btn:disabled{opacity:.6;cursor:wait}
+select.interval{min-height:30px;padding:5px 9px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 .66rem var(--mono);max-width:100%}
+.settings-btn{display:none}
+@media(hover:hover){
+  .btn:hover{color:var(--txt);border-color:var(--cool)}
+  .gauge[data-idx]:hover{border-color:var(--line2);filter:brightness(1.12)}
+}
+.gauge[data-idx]:active{filter:brightness(1.18)}
 
 .legend-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px;border-top:1px solid var(--line);background:rgba(14,21,29,.6);font:600 .62rem var(--mono);color:var(--dim)}
+.legend-items{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .legend-item{display:inline-flex;align-items:center;gap:5px}
-.legend-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.2)}
+.legend-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.2);flex-shrink:0}
 .legend-dot.normal{background:#22c55e}.legend-dot.alert{background:#fbbf24}.legend-dot.warning{background:#fb923c}.legend-dot.danger{background:#f87171}
+.settings-panel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.sheet-head{display:none}
+.set-row{display:flex;align-items:center;gap:6px}
+.set-row label,[for="interval"],[for="basemap"]{color:var(--dim)}
+.set-ctrl{display:flex;align-items:center;gap:6px}
+.check-row{display:flex;align-items:center;gap:8px}
+.check-label{display:inline-flex;align-items:center;gap:6px}
+input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
+#proxyUrl{padding:5px 9px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 .66rem var(--mono);width:230px;max-width:100%}
+#gaugeSearch{width:100%;padding:9px 12px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:600 .8rem var(--mono)}
+.rain-scale{display:inline-flex;align-items:center;gap:3px;font-size:.58rem}
+.settings-backdrop{display:none}
 
-.app{display:grid;grid-template-columns:1fr 380px;gap:0;height:calc(100vh - 92px);overflow:hidden}
-@media(max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:1fr auto;height:calc(100vh - 92px)}.side{max-height:42vh;overflow-y:auto}}
-.map-wrap{position:relative;overflow:hidden}
+.app{display:grid;grid-template-columns:1fr 380px;gap:0;flex:1 1 auto;min-height:0;height:auto;overflow:hidden}
+.map-wrap{position:relative;overflow:hidden;min-height:0}
 #map{width:100%;height:100%}
-.side{background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
-@media(max-width:900px){.side{border-left:none;border-top:1px solid var(--line)}}
-.card{background:linear-gradient(160deg,var(--card),var(--card));border:1px solid var(--line);border-radius:12px;padding:12px}
+.side{background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side>*{flex-shrink:0}
+.card{background:linear-gradient(160deg,var(--card),var(--card));border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
 .card h3{font-size:.85rem;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
 .card h3 .ico{font-size:.9rem}
 .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px}
@@ -56,41 +76,88 @@ select.interval{padding:4px 8px;border-radius:99px;border:1px solid var(--line2)
 .stat .l{font:600 .58rem var(--mono);color:var(--dim);margin-top:2px;letter-spacing:.3px;text-transform:uppercase}
 .stat.normal .n{color:#22c55e}.stat.alert .n{color:#fbbf24}.stat.warning .n{color:#fb923c}.stat.danger .n{color:#f87171}
 .gauge-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
-.gauge{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim2);border-radius:8px;padding:8px;font-size:.75rem}
+.gauge{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim2);border-radius:8px;padding:8px;font-size:.75rem;line-height:1.35}
 .gauge.normal{border-left-color:#22c55e}.gauge.alert{border-left-color:#fbbf24}.gauge.warning{border-left-color:#fb923c}.gauge.danger{border-left-color:#f87171}.gauge.rising{border-left-color:#a78bfa;background:linear-gradient(160deg,#1b2434,#241a33)}
 .rising-head{font:700 .66rem var(--mono);letter-spacing:.4px;color:var(--violet);padding:2px 2px 0;text-transform:uppercase}
-.gauge .name{font-weight:700;font-size:.8rem;margin-bottom:2px}
-.gauge[data-idx]{cursor:pointer}.gauge[data-idx]:hover{border-color:var(--line2);filter:brightness(1.12)}
-.gauge .meta{color:var(--dim);font-size:.68rem;line-height:1.4}
-.gauge .lvl{font:800 .7rem var(--mono);float:right}
+.gauge .name{display:block;font-weight:700;font-size:.8rem;margin-bottom:2px;overflow-wrap:anywhere}
+.gauge[data-idx]{cursor:pointer}
+.gauge .meta{display:block;color:var(--dim);font-size:.68rem;line-height:1.4;overflow-wrap:anywhere}
+.gauge .lvl{font:800 .7rem var(--mono);float:right;margin-left:6px}
 .warn-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
-.warn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.72rem}
-.warn .title{font-weight:700;font-size:.78rem;margin-bottom:3px;color:var(--warn)}
-.warn .meta{color:var(--dim);font-size:.66rem}
-.warn .text{color:var(--dim);margin-top:4px;line-height:1.4;max-height:60px;overflow:hidden}
+.warn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.72rem;min-width:0}
+.warn .title{font-weight:700;font-size:.78rem;margin-bottom:3px;color:var(--warn);overflow-wrap:anywhere}
+.warn .meta{color:var(--dim);font-size:.66rem;overflow-wrap:anywhere}
+.warn .text{color:var(--dim);margin-top:4px;line-height:1.4;overflow-wrap:anywhere}
 
 .wind-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.wind{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.7rem;display:flex;align-items:center;gap:8px}
-.wind .arrow{font-size:1.4rem;line-height:1;color:var(--cool);transition:transform .4s;display:inline-block}
+.wind{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.7rem;display:flex;align-items:center;gap:8px;min-width:0}
+.wind .arrow{font-size:1.4rem;line-height:1;color:var(--cool);transition:transform .4s;display:inline-block;flex-shrink:0}
 .wind .info{flex:1;min-width:0}
-.wind .loc{font-weight:700;font-size:.78rem;margin-bottom:1px}
+.wind .loc{font-weight:700;font-size:.78rem;margin-bottom:1px;overflow-wrap:anywhere}
 .wind .row{color:var(--dim);font-size:.66rem;line-height:1.35}
 .wind .row b{color:var(--txt)}
 
-.note{font-size:.68rem;color:var(--dim);line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+.note{font-size:.68rem;color:var(--dim);line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;overflow-wrap:anywhere}
 .note b{color:var(--txt)}
 .status-line{font:600 .62rem var(--mono);color:var(--dim);padding:4px 0;text-align:center}
 .empty{color:var(--dim);font-size:.75rem;text-align:center;padding:12px}
 .spinner{display:inline-block;width:12px;height:12px;border:2px solid var(--line2);border-top-color:var(--cool);border-radius:50%;animation:spin 1s linear infinite;vertical-align:middle;margin-right:4px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line2);border-radius:99px;padding:8px 16px;font:600 .7rem var(--mono);color:var(--txt);z-index:100;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px);text-align:center;background:var(--card);border:1px solid var(--line2);border-radius:99px;padding:8px 16px;font:600 .7rem var(--mono);color:var(--txt);z-index:1400;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.show{opacity:1}
+.date-badge{display:inline-block;font:700 .62rem var(--mono);color:var(--warn);border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);border-radius:99px;padding:4px 9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+
+.leaflet-container a.leaflet-popup-close-button{width:32px;height:32px;font-size:22px;line-height:30px;padding:0}
+
+@media(max-width:900px){
+  .topbar{backdrop-filter:none;background:var(--bg)}
+  .topbar-inner{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:8px;flex-wrap:nowrap}
+  .brand{flex:1 1 auto}
+  .brand-txt b{font-size:.82rem}
+  .tb-stats{margin-left:0;flex:0 0 auto;flex-wrap:nowrap}
+  .tb-chip,.tb-clock{display:none}
+  .tb-stats .btn{min-width:44px;min-height:44px;padding:0 12px;font-size:.78rem}
+  .tb-stats .btn-label{display:none}
+  .settings-btn{display:inline-flex}
+  .date-badge{font-size:.58rem;padding:4px 7px;max-width:128px}
+  .legend-bar{padding:6px 10px;gap:6px;font-size:.66rem}
+  .legend-items{gap:8px}
+  .legend-extra{display:none}
+  .settings-panel{display:none}
+  body.settings-open .settings-backdrop{display:block;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55)}
+  body.settings-open .settings-panel{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1250;flex-direction:column;align-items:stretch;gap:12px;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border:1px solid var(--line2);border-bottom:none;border-radius:18px 18px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.55);font:600 .8rem var(--sans)}
+  body.settings-open .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 .9rem var(--sans)}
+  body.settings-open .set-row{justify-content:space-between;gap:10px;min-height:44px}
+  body.settings-open .set-row>label,body.settings-open .check-label{font-size:.82rem}
+  body.settings-open .set-row select,body.settings-open .set-row input[type="text"]{flex:1 1 auto;min-width:0;width:100%;font-size:16px;min-height:44px;padding:8px 12px}
+  body.settings-open .set-ctrl{flex:1 1 auto;min-width:0}
+  body.settings-open .rain-scale{flex-wrap:wrap;justify-content:flex-end}
+  .btn,select.interval{min-height:44px;padding:9px 14px;font-size:.8rem}
+  #gaugeSearch,#proxyUrl{font-size:16px;min-height:44px}
+  .app{grid-template-columns:1fr;grid-template-rows:minmax(180px,42dvh) minmax(0,1fr);height:auto;flex:1 1 auto;min-height:0}
+  .side{max-height:none;min-height:0;overflow-y:auto;border-left:none;border-top:1px solid var(--line);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .gauge-list,.warn-list{max-height:none;overflow:visible}
+  .card{padding:12px}
+  .card h3{font-size:.9rem}
+  .gauge{padding:10px;font-size:.78rem}
+  .gauge .name{font-size:.88rem}
+  .gauge .meta{font-size:.75rem;line-height:1.45}
+  .stat .l{font-size:.64rem}
+  .warn{font-size:.78rem}.warn .title{font-size:.84rem}.warn .meta{font-size:.72rem}
+  .wind{font-size:.76rem}.wind .loc{font-size:.84rem}.wind .row{font-size:.72rem}
+  .note{font-size:.75rem}
+  .status-line{font-size:.7rem}
+  .rising-head{font-size:.72rem}
+  .rain-scale{font-size:.68rem}
+  .leaflet-popup-content{max-height:45dvh;overflow-y:auto}
+}
 @media(max-width:640px){
   .brand-txt small{display:none}
-  .tb-stats .tb-chip{display:none}
   .wind-grid{grid-template-columns:1fr}
 }
-.date-badge{font:700 .62rem var(--mono);color:var(--warn);border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);border-radius:99px;padding:4px 9px;white-space:nowrap}
+@media(max-width:480px){
+  .date-badge{display:none}
+}
 </style>
 </head>
 <body>
@@ -106,57 +173,70 @@ select.interval{padding:4px 8px;border-radius:99px;border:1px solid var(--line2)
       <span class="tb-chip" id="tbDanger">0 danger</span>
       <span class="date-badge" id="tbDate">Data: --</span>
       <span class="tb-clock" id="tbClock">--:--:--</span>
-      <button type="button" class="btn primary" id="refreshBtn">↻ Refresh</button>
+      <button type="button" class="btn primary" id="refreshBtn" aria-label="Refresh data">↻ <span class="btn-label">Refresh</span></button>
+      <button type="button" class="btn settings-btn" id="settingsBtn" aria-controls="settingsPanel" aria-expanded="false" aria-label="Map settings">⚙ <span class="btn-label">Settings</span></button>
     </div>
   </div>
   <div class="legend-bar">
-    <span class="legend-item"><span class="legend-dot alert"></span>Alert</span>
-    <span class="legend-item"><span class="legend-dot danger"></span>Danger</span>
-    <span class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span>Heavy rain, level normal</span>
-    <span class="legend-item" style="color:var(--dim2)">Map shows Alert, Danger &amp; heavy-rain gauges only</span>
-    <span style="margin-left:auto;display:flex;align-items:center;gap:6px">
-      <label for="interval" style="color:var(--dim)">Auto-refresh</label>
-      <select id="interval" class="interval">
-        <option value="900000">15 min</option>
-        <option value="1800000">30 min</option>
-        <option value="3600000" selected>1 hour</option>
-        <option value="7200000">2 hours</option>
-        <option value="0">Manual only</option>
-      </select>
-      <span id="countdown" style="color:var(--cool);min-width:60px;text-align:right">--:--</span>
-    </span>
-    <span style="display:flex;align-items:center;gap:6px">
-      <label for="basemap">Basemap</label>
-      <select id="basemap" class="interval">
-        <option value="topo">Terrain (OpenTopoMap)</option>
-        <option value="osm">Street (OSM)</option>
-        <option value="esri">Street (Esri)</option>
-      </select>
-    </span>
-    <span style="display:flex;align-items:center;gap:6px">
-      <label for="proxyUrl">JPS proxy</label>
-      <input id="proxyUrl" type="text" value="http://127.0.0.1:8899/jps" style="padding:4px 8px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 .62rem var(--mono);width:230px">
-    </span>
-    <span style="display:flex;align-items:center;gap:6px">
-      <input id="climateToggle" type="checkbox" style="accent-color:var(--warn)">
-      <label for="climateToggle" style="color:var(--dim)">Flood-prone (Selangor)</label>
-    </span>
-    <span style="display:flex;align-items:center;gap:6px">
-      <input id="rainToggle" type="checkbox" style="accent-color:var(--cool)">
-      <label for="rainToggle" style="color:var(--dim)">Rain stations (today)</label>
-      <span style="display:inline-flex;align-items:center;gap:3px;font-size:.58rem">
-        <i class="legend-dot" style="background:#64748b"></i>0
-        <i class="legend-dot" style="background:#38bdf8"></i>≤10
-        <i class="legend-dot" style="background:#34d399"></i>≤30
-        <i class="legend-dot" style="background:#fbbf24"></i>≤60
-        <i class="legend-dot" style="background:#f87171"></i>&gt;60 mm
-      </span>
-    </span>
+    <div class="legend-items">
+      <span class="legend-item"><span class="legend-dot alert"></span>Alert</span>
+      <span class="legend-item"><span class="legend-dot danger"></span>Danger</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span>Heavy rain, level normal</span>
+      <span class="legend-item legend-extra" style="color:var(--dim2)">Map shows Alert, Danger &amp; heavy-rain gauges only</span>
+    </div>
+    <div class="settings-panel" id="settingsPanel" aria-label="Map settings">
+      <div class="sheet-head"><b>Map settings</b><button type="button" class="btn primary" id="settingsClose">Done</button></div>
+      <div class="set-row">
+        <label for="interval">Auto-refresh</label>
+        <div class="set-ctrl">
+          <select id="interval" class="interval">
+            <option value="900000">15 min</option>
+            <option value="1800000">30 min</option>
+            <option value="3600000" selected>1 hour</option>
+            <option value="7200000">2 hours</option>
+            <option value="0">Manual only</option>
+          </select>
+          <span id="countdown" style="color:var(--cool);min-width:56px;text-align:right">--:--</span>
+        </div>
+      </div>
+      <div class="set-row">
+        <label for="basemap">Basemap</label>
+        <select id="basemap" class="interval">
+          <option value="topo">Terrain (OpenTopoMap)</option>
+          <option value="osm">Street (OSM)</option>
+          <option value="esri">Street (Esri)</option>
+        </select>
+      </div>
+      <div class="set-row">
+        <label for="proxyUrl">JPS proxy</label>
+        <input id="proxyUrl" type="text" value="http://127.0.0.1:8899/jps" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="set-row check-row">
+        <label for="climateToggle" class="check-label">
+          <input id="climateToggle" type="checkbox" style="accent-color:var(--warn)">
+          <span>Flood-prone (Selangor)</span>
+        </label>
+      </div>
+      <div class="set-row check-row">
+        <label for="rainToggle" class="check-label">
+          <input id="rainToggle" type="checkbox" style="accent-color:var(--cool)">
+          <span>Rain stations (today)</span>
+        </label>
+        <span class="rain-scale">
+          <i class="legend-dot" style="background:#64748b"></i>0
+          <i class="legend-dot" style="background:#38bdf8"></i>≤10
+          <i class="legend-dot" style="background:#34d399"></i>≤30
+          <i class="legend-dot" style="background:#fbbf24"></i>≤60
+          <i class="legend-dot" style="background:#f87171"></i>&gt;60 mm
+        </span>
+      </div>
+    </div>
   </div>
 </header>
+<div class="settings-backdrop" id="settingsBackdrop" aria-hidden="true"></div>
 
 <div class="app">
-  <div class="map-wrap"><div id="map"></div></div>
+  <div class="map-wrap"><div id="map" role="region" aria-label="Malaysia flood map"></div></div>
   <aside class="side">
     <div class="card">
       <h3><span class="ico">📊</span>River Gauges (JPS)</h3>
@@ -188,10 +268,10 @@ select.interval{padding:4px 8px;border-radius:99px;border:1px solid var(--line2)
         <b>Warnings:</b> MET Malaysia via api.data.gov.my (live).
       </div>
     </div>
-    <div class="status-line" id="statusLine">Ready.</div>
+    <div class="status-line" id="statusLine" role="status" aria-live="polite">Ready.</div>
   </aside>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -203,6 +283,7 @@ function rv(v){return esc(v==null?'—':v)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // AbortSignal that fires after ms (fetch timeouts, so a hung upstream can't block fallbacks)
 function fetchTimeout(ms){ const c=new AbortController(); setTimeout(()=>c.abort(),ms); return c.signal; }
+function popupOpts(){ return {maxWidth: Math.min(280, Math.max(180, window.innerWidth - 48))}; }
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
@@ -296,7 +377,7 @@ function gaugeMarker(g){
       ${g.nearest_rain_station?`Nearest rain station: <b>${esc(g.nearest_rain_station.station_name)}</b> (${esc(g.nearest_rain_station.distance_km)} km)<br>`:''}
       ${g.rainfall_hourly?`Hourly rain (Open-Meteo): <b>${esc(g.rainfall_hourly.h1)} mm</b> last hour · ${esc(g.rainfall_hourly.h3)} mm / 3h · ${esc(g.rainfall_hourly.h24)} mm / 24h<br>${rainChart(g.rainfall_hourly.series)}`:''}
       <span style="color:#888;font-size:11px">Updated ${esc(g.water_level_update_datetime)}</span>
-    </div>`,{maxWidth:280});
+    </div>`,popupOpts());
   marker.on('popupopen', ()=>showLink(g));
   return marker;
 }
@@ -374,7 +455,7 @@ async function fetchGauges(){
   lsSet('proxyUrl', proxyUrl);
   if(proxyUrl){
     try {
-      const r = await fetch(proxyUrl, {cache:'no-store', signal: fetchTimeout(20000)});
+      const r = await fetch(proxyUrl, {cache:'no-store', signal: fetchTimeout(3000)});
       if(r.ok){
         const d = await r.json();
         if(Array.isArray(d) && d.length){
@@ -508,13 +589,13 @@ function renderGaugeList(){
     const rising = isRisingRisk(g);
     const indKey = indOf(g);
     const ind = rising ? 'rising' : indKey.toLowerCase();
-    return `<div class="gauge ${ind}" data-idx="${gauges.indexOf(g)}" title="Show on map">
+    return `<button type="button" class="gauge ${ind}" data-idx="${gauges.indexOf(g)}" title="Show on map" aria-label="Show ${esc(g.station_name)} on map">
       <span class="lvl" style="color:${rising?'#a78bfa':IND_COLOR[indKey]}">${rising?'RISING RISK':esc(indKey)}</span>
-      <div class="name">${esc(g.station_name)}</div>
-      <div class="meta">${esc(g.main_basin||g.sub_basin||'')} · ${esc(g.district)}, ${esc(g.state)}<br>
+      <span class="name">${esc(g.station_name)}</span>
+      <span class="meta">${esc(g.main_basin||g.sub_basin||'')} · ${esc(g.district)}, ${esc(g.state)}<br>
       Level ${esc(g.water_level_current)} m (danger ${esc(g.water_level_danger_level)}) · trend ${esc(g.water_level_trend||'—')}<br>
-      Rain 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.rainfall_hourly?` · 3h ${esc(g.rainfall_hourly.h3)} · 24h ${esc(g.rainfall_hourly.h24)} mm`:''}${g.nearest_rain_station?`<br>Nearest rain: ${esc(g.nearest_rain_station.station_name)} (${esc(g.nearest_rain_station.distance_km)} km)`:''} · ${esc(g.water_level_update_datetime)}</div>
-    </div>`;
+      Rain 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.rainfall_hourly?` · 3h ${esc(g.rainfall_hourly.h3)} · 24h ${esc(g.rainfall_hourly.h24)} mm`:''}${g.nearest_rain_station?`<br>Nearest rain: ${esc(g.nearest_rain_station.station_name)} (${esc(g.nearest_rain_station.distance_km)} km)`:''} · ${esc(g.water_level_update_datetime)}</span>
+    </button>`;
   };
   const h1of = g => Math.max(g.rainfall_hourly?g.rainfall_hourly.h1:-1, g.rainfall_latest_1hr!=null?g.rainfall_latest_1hr:-1);
   const risingList = q ? [] : gauges.filter(isRisingRisk).sort((a,b)=>h1of(b)-h1of(a));
@@ -593,7 +674,7 @@ function renderRainStations(){
       Matched gauge: <b>${esc(gauge.station_name)}</b> (${esc(r.distance_km)} km)<br>
       <span style="color:#0284c7;font-size:11px">Click the marker to fly to its gauge</span><br>
       <span style="color:#888;font-size:11px">Rain updated ${esc(gauge.rainfall_updated||'—')}</span>
-    </div>`, {maxWidth:280});
+    </div>`, popupOpts());
     m.on('click', ()=>flyToGauge(gauge));
     m.on('popupopen', ()=>showLink(gauge));
     rainLayer.addLayer(m);
@@ -611,7 +692,7 @@ async function fetchClimate(){
   const proxyBase = ($('proxyUrl').value||'').trim().replace(/\/jps\/?$/,'');
   if(proxyBase){
     try {
-      const r = await fetch(proxyBase+'/climaterisk', {cache:'no-store', signal: fetchTimeout(10000)});
+      const r = await fetch(proxyBase+'/climaterisk', {cache:'no-store', signal: fetchTimeout(3000)});
       if(r.ok){
         const d = await r.json();
         if(d && Array.isArray(d.features)) return d;
@@ -639,7 +720,7 @@ function renderClimate(data){
       <span style="color:#555">${esc(p.district||'')} · ${esc(p.category||'')}</span><br>
       Confidence: ${esc(p.geocode_confidence||'--')}<br>
       <span style="color:#888;font-size:11px">${esc(p.geocode_notes||'')}</span>
-    </div>`,{maxWidth:280});
+    </div>`,popupOpts());
     climateLayer.addLayer(marker);
   });
 }
@@ -711,6 +792,21 @@ $('gaugeList').addEventListener('click',e=>{
   if(!card) return;
   const g = gauges[+card.dataset.idx];
   if(g) flyToGauge(g);
+});
+
+// Mobile settings bottom sheet
+const settingsBtn=$('settingsBtn'), settingsPanel=$('settingsPanel');
+function setSettings(open){
+  document.body.classList.toggle('settings-open', open);
+  settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(open){ setTimeout(()=>{ if($('settingsClose')) $('settingsClose').focus(); }, 0); }
+  else if(settingsPanel.contains(document.activeElement)) settingsBtn.focus();
+}
+settingsBtn.addEventListener('click',()=>setSettings(!document.body.classList.contains('settings-open')));
+$('settingsClose').addEventListener('click',()=>setSettings(false));
+$('settingsBackdrop').addEventListener('click',()=>setSettings(false));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && document.body.classList.contains('settings-open')) setSettings(false);
 });
 
 setInterval(()=>{$('tbClock').textContent=fmtTime(new Date())},1000);

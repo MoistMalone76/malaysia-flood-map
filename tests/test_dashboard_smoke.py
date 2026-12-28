@@ -31,6 +31,7 @@ REQUIRED_IDS = {
     "interval", "countdown", "basemap", "proxyUrl", "climateToggle", "rainToggle",
     "stNormal", "stAlert", "stWarn", "stDanger", "gaugeSearch", "gaugeList",
     "dataDate", "dataSource", "windGrid", "warnList", "statusLine",
+    "settingsBtn", "settingsClose", "settingsBackdrop", "settingsPanel",
 }
 
 # Trimmed fields the page and snapshot mapper expect on each row.
@@ -152,6 +153,23 @@ class TestDashboardStructure(unittest.TestCase):
         self.assertNotIn("class=\"gauge ${g.water_level_indicator", self.html)
         self.assertIn("esc(g.water_level_current)", self.html)
         self.assertIn("esc(r.distance_km)", self.html)
+
+    def test_mobile_layout_regressions_are_fixed(self):
+        self.assertIn("viewport-fit=cover", self.html)
+        self.assertIn("100dvh", self.html)
+        self.assertNotIn("calc(100vh - 92px)", self.html)
+        # Mobile settings sheet replaces the overflowing inline control bar.
+        self.assertIn('id="settingsBtn"', self.html)
+        self.assertIn('aria-controls="settingsPanel"', self.html)
+        self.assertIn("body.settings-open .settings-panel", self.html)
+        # Touch-friendly sizes, single scrolling pane, and wrapping text.
+        self.assertIn("min-height:44px", self.html)
+        self.assertIn("font-size:16px", self.html)
+        self.assertIn("overflow-wrap:anywhere", self.html)
+        self.assertIn("  .gauge-list,.warn-list{max-height:none;overflow:visible}", self.html)
+        # Gauge cards are real buttons for keyboard/touch accessibility.
+        self.assertIn('<button type="button" class="gauge ${ind}"', self.html)
+        self.assertNotIn('<div class="gauge ${ind}"', self.html)
 
     def test_data_sources_dashboard_link_points_to_readme_section(self):
         matches = [a for a in self.parser.links if a.get("href") == DATA_SOURCES_URL]
