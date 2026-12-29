@@ -33,7 +33,11 @@ REQUIRED_IDS = {
     "stNormal", "stAlert", "stWarn", "stDanger", "gaugeSearch", "gaugeList",
     "dataDate", "dataSource", "windGrid", "warnList", "statusLine",
     "settingsBtn", "settingsClose", "settingsBackdrop", "settingsPanel",
-    "arusCard", "arusFresh", "arusBody",
+    "arusCard", "arusFresh", "arusBody", "statusPill", "freshPop", "resetViewBtn",
+    "mapSearch", "mapNearBtn", "windUpdated", "dataSourceSummary", "proxyError",
+    "autoChip", "autoChipTxt", "tbDateMain", "tbDateAge", "legendRainScale",
+    "legendRain", "legendClimate", "nearResults", "searchAnnouncer", "mapFail",
+    "gaugeSearch", "nearBtn", "shareBtn", "proxyReset",
 }
 
 # Trimmed fields the page and snapshot mapper expect on each row.
@@ -181,6 +185,56 @@ class TestDashboardStructure(unittest.TestCase):
         # Gauge cards are real buttons for keyboard/touch accessibility.
         self.assertIn('<button type="button" class="gauge ${ind}"', self.html)
         self.assertNotIn('<div class="gauge ${ind}"', self.html)
+
+    def test_overhaul_controls_are_wired_and_accessible(self):
+        # Previously dead controls now have listeners and state handlers.
+        for token in (
+            "function updateAutoChip(",
+            "function renderFreshPop(",
+            "function setFreshOpen(",
+            "function renderGaugeLayer(",
+            "function syncStatButtons(",
+            "function refreshNearResults(",
+            "function applyHashFromLocation(",
+            "function clearSearch(",
+            "function openFirstResult(",
+            "function proxyError(",
+            "$('statusPill').addEventListener('click'",
+            "$('freshPop').addEventListener('click'",
+            "resetViewBtn.addEventListener('click'",
+            "window.addEventListener('popstate',applyHashFromLocation)",
+            "window.addEventListener('hashchange',applyHashFromLocation)",
+            "if(pendingLocate && gauges.length){ pendingLocate=false; locateMe(); }",
+        ):
+            self.assertIn(token, self.inline_js, f"inline JS missing wiring: {token!r}")
+        # Header freshness popover and stat-tile filters are real, labelled controls.
+        self.assertIn('aria-controls="freshPop"', self.html)
+        self.assertIn('id="freshPop" role="dialog" aria-label="Data freshness details"', self.html)
+        self.assertIn('aria-expanded="false"', self.html)
+        self.assertIn('class="stat normal" data-filter="NORMAL" aria-pressed="false"', self.html)
+        self.assertIn('class="stat danger" data-filter="DANGER" aria-pressed="false"', self.html)
+        self.assertIn("aria-pressed", self.inline_js)
+        # Headings skip from h1 to h2 (no h3), and decorative icons are not emoji.
+        self.assertNotIn("<h3", self.html)
+        self.assertNotIn("📍", self.html)
+        self.assertNotIn("📊", self.html)
+        self.assertIn("prefers-reduced-motion", self.html)
+        self.assertIn("min-height:44px", self.html)
+        # Search/filter state, history, climate race, ARUS/source summaries and dates.
+        for token in (
+            "gaugeFilter",
+            "switchingGauge",
+            "climateReq",
+            "tbDateMain",
+            "tbDateAge",
+            "dataSourceSummary",
+            "windUpdatedAt",
+            "nearCancel",
+            "clearTimeout(annTimer)",
+            "history.pushState",
+            "history.replaceState",
+        ):
+            self.assertIn(token, self.inline_js, f"inline JS missing state token: {token!r}")
 
     def test_dates_status_pill_and_optional_layers_handle_failure(self):
         # JPS proxy uses DD/MM/YYYY; snapshot uses ISO. Both must parse and sort numerically.

@@ -7,6 +7,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ### Added
 
+- Dashboard UX overhaul ("Night-Duty Watchroom" dark instruments):
+  clickable status pill with a freshness popover (source, latest reading, age,
+  detail), filterable Normal/Alert/Warning/Danger stat tiles, "Malaysia" map
+  reset, map search that filters markers (including Normal gauges), Enter to
+  open the first result and Escape to clear both search boxes, `/` and `N`
+  keyboard shortcuts, and persisted interval/basemap preferences.
+- Near-me cancel button, queued location check when gauges are still loading,
+  refreshed near results after data updates, and clearer location messages.
+- Inline proxy URL validation/error text, wind update timestamp, text-labelled
+  SVG icons replacing emoji, semantic `h2` card headings, skip link, and
+  `prefers-reduced-motion` support.
+- Product/design docs (`PRODUCT.md`, `DESIGN.md`); local `.impeccable/`
+  runtime artifacts are ignored.
 - Hosted live mode: `data/latest.json` hourly GitHub Actions snapshot of
   Public Infobanjir `latestreadings.json` with page-side mapping and
   nearest-rain-station matching, so GitHub Pages shows live gauges with no
@@ -40,6 +53,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ### Fixed
 
+- Dead or partial controls: map reset view, freshness popover, auto-refresh
+  chip/countdown manual/paused states, rain/climate legend visibility,
+  map-search marker filtering, and missing wind update time.
+- Gauge list ordering (Danger/Warning/Alert before rising-risk), rising-risk
+  cap with refine note, debounced search announcements, focus restoration
+  after refresh, and date-badge spans no longer overwritten on update.
+- History/state handling: URL hash push/replace on popup open/close and map
+  moves, Back/Forward hash restoration, and clean gauge-to-gauge popup
+  switching without stale markers or duplicate history noise.
+- Climate layer load race when toggled off quickly; stale near-me results and
+  focus loss after refresh; popup close/refresh state cleanup.
+- Mobile topbar wrapping with visible Refresh/Copy link/Settings labels and
+  44px touch targets; proxy validation error styling and longer copy-failure
+  toast.
 - Fetch timeouts for upstream requests, HTML escaping of upstream text,
   handling of Error-severity/`-9999` rows in snapshots, and an auto-refresh
   countdown race.

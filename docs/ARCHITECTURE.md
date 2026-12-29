@@ -90,8 +90,8 @@ Infobanjir has no open CORS API:
 ## Limitations
 
 - **Matching is heuristic**: coordinates are matched by name/ID/fuzzy within
-  state; ~418 rain stations and ~586/622 gauges have coordinates — the rest
-  use fallbacks. Distances are shown in popups so you can judge.
+  state; in the current hourly snapshot ~740 distinct rain stations and ~925
+  gauges are matched — the rest use fallbacks. Distances are shown in popups so you can judge.
 - **Rising-risk is a heuristic flag, not a forecast** — heavy rain on a gauge
   still below its normal level.
 - **Rate limits**: Open-Meteo's free tier returns 429 under bursts; retries
@@ -99,8 +99,8 @@ Infobanjir has no open CORS API:
   (they refill on the next refresh).
 - **Upstream freshness varies**: stations update at different times; the
   proxy cache adds up to 5 minutes.
-- **Map shows a subset**: only Alert/Danger/rising-risk gauges are plotted;
-  NORMAL gauges are reached via search/sidebar.
+- **Map shows a subset**: Alert/Warning/Danger/rising-risk gauges are plotted by default;
+  NORMAL gauges appear when a search matches them or from the sidebar list.
 - **Single-page state**: settings/cache live in `localStorage` per browser;
   no accounts, no server-side history/trends database.
 

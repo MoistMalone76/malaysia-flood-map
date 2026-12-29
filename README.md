@@ -24,26 +24,27 @@ It is built for answering three questions at a glance:
 
 ## Features
 
-- **Live JPS river gauges** — water level, indicator (Normal / Alert / Warning / Danger), thresholds, trend, and last-update time for ~620 gauges nationwide. The hosted page refreshes from `data/latest.json`, an hourly Public Infobanjir snapshot committed by GitHub Actions; run the included proxy for live scraped data.
+- **Live JPS river gauges** — water level, indicator (Normal / Alert / Warning / Danger), thresholds, trend, and last-update time for ~900 gauges nationwide. The hosted page refreshes from `data/latest.json`, an hourly Public Infobanjir snapshot committed by GitHub Actions; run the included proxy for live scraped data.
 - **Hosted live mode** — because the hourly snapshot is served same-origin from GitHub Pages, the hosted dashboard shows live gauges and nearest-station rain for every visitor with no local server or proxy.
 - **Rising-risk flags** — gauges still at NORMAL but with heavy rain (≥11 mm in the last hour or ≥30 mm in 3 hours, from the higher of observed station rain and Open-Meteo hourly rain) get violet markers, a dedicated sidebar section, and a note in the popup — before the level rises.
 - **Nearest rain station matching** — every gauge is matched to its nearest JPS rainfall station by distance (haversine). The popup and sidebar show the station name and distance; opening either popup draws a dashed link line between gauge and station on the map.
-- **Rain-station map layer** — toggleable layer of ~420 rain-station markers, colored by today's rainfall (grey 0 · sky ≤10 · green ≤30 · amber ≤60 · red >60 mm). Clicking a rain marker flies to its matched river gauge.
+- **Rain-station map layer** — toggleable layer of ~740 matched rain-station markers, colored by today's rainfall (grey 0 · sky ≤10 · green ≤30 · amber ≤60 · red >60 mm). Clicking a rain marker opens its rainfall details with a "Show matched gauge" button that flies to the matched river gauge.
 - **Hourly rain per gauge** — Open-Meteo hourly precipitation at each gauge's coordinates: last-hour, 3 h and 24 h totals in the list, and a 12-hour bar chart with per-hour values in the popup. Batches retry with exponential backoff on rate limits.
 - **Forecast rain next 6h / 24h** — the same Open-Meteo request also returns the next day, so each gauge shows the model forecast for the next 6 h and next 24 h. It is labelled as model forecast and shown separately from observed rain in gauge cards and popups.
 - **Observed rain from the nearest station** — today's total, last-hour rain (`cum_hourly`), and update time attached from the matched station's own reading (plus a 7-day daily series in proxy mode).
-- **Gauge search** — filter all gauges by station name, district, state, or basin. Clicking a card flies the map to that gauge and opens its popup.
-- **Near me** — one press of "📍 Near me" asks for your location once, lists the 5 nearest gauges with river status, rain and distance in km, and zooms the map to fit those gauges and your location. If location is denied, the page shows a clear message and search still works.
+- **Gauge search** — filter all gauges by station name, district, state, or basin; matching gauges (including Normal) are shown on the map. Clicking a card or pressing Enter opens the first result on the map with its popup; Escape clears both search boxes. Press `/` to search and `N` for Near me. Click the Normal/Alert/Warning/Danger count tiles to filter the list.
+- **Near me** — one press of "Near me" asks for your location once, lists the 5 nearest gauges with river status, rain and distance in km, and zooms the map to fit those gauges and your location. You can cancel while locating, results update after a refresh, and if location is denied the page shows a clear message while search still works.
 - **Wind & rain (Open-Meteo)** — live wind direction/speed/gusts, precipitation, and temperature for 8 Malaysian cities.
 - **MET Malaysia warnings** — current weather warnings with validity windows.
 - **ARUS basin context (optional live)** — shows the ARUS/MATA public basin context (currently Sungai Langat): freshness, antecedent rain, 15-day p10/p50/p90 rainfall outlook, tide series and context warnings. Because the ARUS API sends no CORS header, the page reads the hourly same-origin `data/arus-context.json` Actions snapshot (with a direct API fallback when reachable). The card is hidden automatically if unavailable and is labelled screening context, not an official forecast. No user setup or download is required.
 - **Basemaps** — OpenTopoMap terrain by default (SRTM/Copernicus terrain), with OSM, Esri street, and Esri satellite imagery options.
 - **Selangor flood-prone layer** — optional Climaterisk points layer for Selangor (live via the proxy, or from the hourly `data/selangor-flood-prone.geojson` snapshot on the hosted page).
-- **Status pill and disclaimer** — the header pill shows Live, Stale or Historical from the data source and the age of the newest reading. A line under the legend says the page is for screening only and to follow official JPS/MET warnings.
+- **Status pill and disclaimer** — the header pill shows Live, Stale, Cached or Historical from the data source and the age of the newest reading; click it for source, latest reading and freshness details. A line under the legend says the page is for screening only and to follow official JPS/MET warnings.
 - **MYT times** — the clock, status line, toasts, and gauge popup/card times all use Malaysia time (MYT) and carry the label. The status pill stays visible on phones.
-- **Shareable link** — the map view (centre, zoom, basemap, rain and flood-prone layers, selected gauge) is kept in the URL hash. "Copy link" copies it, and opening a link restores that view.
-- **Auto-refresh** — 15 min / 30 min / 1 h (default) / 2 h / manual, with countdown; last-good data is cached in `localStorage` so a failed refresh never blanks the page.
-- **Phone layout** — the sidebar stacks below the map on narrow screens, map controls move into a modal bottom settings sheet with focus containment, inputs/buttons/map controls meet touch-size guidelines, short landscape screens scroll naturally, and gauge cards are keyboard-accessible buttons.
+- **Shareable link** — the map view (centre, zoom, basemap, rain and flood-prone layers, selected gauge) is kept in the URL hash. "Copy link" copies it; opening a link or using Back/Forward restores that view, and "Malaysia" resets the map, search and filter.
+- **Auto-refresh** — 15 min / 30 min / 1 h (default) / 2 h / manual, with countdown and a manual/paused indicator; the interval and basemap choice are saved, and auto-refresh pauses while a gauge popup is open. Last-good data is cached in `localStorage` so a failed refresh never blanks the page.
+- **Phone layout** — the sidebar stacks below the map on narrow screens, map controls move into a modal bottom settings sheet with focus containment, inputs/buttons/map controls meet 44px touch-size guidelines, short landscape screens scroll naturally, and gauge cards are keyboard-accessible buttons.
+- **Keyboard & accessibility** — skip link, semantic headings, focus containment in the settings dialog, roving arrow-key navigation in gauge lists, live search announcements, inline proxy validation, reduced-motion support, and text-labelled SVG icons (no emoji).
 
 ![Gauge popup with hourly rain chart](docs/screenshots/02-gauge-popup.png)
 
@@ -54,7 +55,7 @@ It is built for answering three questions at a glance:
 3. Each river gauge is then attached to its **nearest rainfall station by distance**, and inherits that station's observed rain (today, last hour, 7-day series). Gauges without coordinates fall back to their district's average rainfall.
 4. The page adds Open-Meteo **hourly** precipitation at each gauge's coordinates (batched 50 locations per request, with retry-on-429 backoff), shown as 1 h / 3 h / 24 h totals and a 12-hour chart.
 
-In a live test (Selangor + KL): 80 of 110 scraped rain stations matched to coordinates, and 85 of 100 sampled gauges matched to a nearest station, typically 0–2 km away. Nationwide, ~586 of ~620 gauges have coordinates and a nearest station. On the hosted page, the same nearest-station matching runs in the browser over the hourly `latestreadings.json` snapshot.
+In a live test (Selangor + KL): 80 of 110 scraped rain stations matched to coordinates, and 85 of 100 sampled gauges matched to a nearest station, typically 0–2 km away. In the current hourly snapshot, ~925 gauges have coordinates and a nearest station, drawn from ~1,900 rain-station candidates. On the hosted page, the same nearest-station matching runs in the browser over the hourly `latestreadings.json` snapshot.
 
 ## Run the page only (no local proxy needed)
 
@@ -141,6 +142,8 @@ malaysia-flood-map/
   scripts/update_climate.py  fetches and validates the Selangor flood-prone snapshot
   scripts/update_arus.py     fetches and trims the ARUS basin context snapshot
   tests/                     offline unit + dashboard smoke tests
+  PRODUCT.md                 product context, users and principles
+  DESIGN.md                  design system ("Night-Duty Watchroom")
   .github/workflows/         hourly data snapshots + test CI
   docs/screenshots/          PNG captures of the current UI
   docs/ARCHITECTURE.md       how it works: data flow, live vs historical, limitations
@@ -170,7 +173,7 @@ malaysia-flood-map/
 ## Data and notes
 
 - Gauge counts, levels, and rain totals depend on the live feeds and change hour to hour; screenshots are point-in-time captures.
-- The map plots Alert, Danger, and rising-risk gauges; NORMAL gauges (with or without a rain-station match) appear in the sidebar/search and their popups via search → click.
+- The map plots Alert, Warning, Danger, and rising-risk gauges; NORMAL gauges (with or without a rain-station match) appear in the sidebar/search and on the map when a search matches them.
 - Rising-risk thresholds (≥11 mm/h or ≥30 mm/3h) follow the JPS rainfall-intensity bands (Light 1–10, Moderate 11–30, Heavy >30 mm/h). They flag rain that warrants watching — they are not a flood forecast.
 - Not every scraped rain station has coordinates in either feed, and not every gauge does; those fall back to district-average rain in live mode. Matching is by name/ID/fuzzy-name within state, so a same-locality station may occasionally be matched — distances are shown so you can judge.
 - Open-Meteo hourly precipitation is model output at the grid point nearest each gauge, not a measurement at the gauge. Observed station rain (1h/today/daily) is shown alongside it. "Rain next 6h / 24h" is the model forecast for the coming hours, not observed rain.
@@ -190,8 +193,8 @@ python -m unittest discover -s tests -v
 ```
 
 It covers proxy parsing helpers, snapshot trimmers/validators, dashboard
-structure and links, both data snapshots, and serving the page and snapshots
-over a local HTTP server. GitHub Actions runs it on pushes and pull requests
+structure, links and control wiring, all three data snapshots, and serving the
+page and snapshots over a local HTTP server. GitHub Actions runs it on pushes and pull requests
 (`.github/workflows/tests.yml`).
 
 ## Security

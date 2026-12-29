@@ -32,7 +32,7 @@ input,select,button,.gauge,.legend-item,.check-label{touch-action:manipulation}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand-mark{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:900 1rem var(--mono);color:#06121c;background:linear-gradient(135deg,#38bdf8,#a78bfa);box-shadow:0 0 14px rgba(56,189,248,.35);flex-shrink:0}
 .brand-txt{min-width:0}
-.brand-txt b{font-size:.9rem;letter-spacing:.2px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt b,.brand-title{font-size:.9rem;letter-spacing:.2px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;margin:0}
 .brand-txt small{font-size:.6rem;color:var(--dim);font-family:var(--mono);letter-spacing:.4px}
 .tb-stats{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tb-chip{display:inline-flex;align-items:center;gap:5px;font:600 .62rem var(--mono);letter-spacing:.3px;color:var(--dim);border:1px solid var(--line2);background:var(--card);border-radius:99px;padding:4px 9px;white-space:nowrap}
@@ -41,27 +41,104 @@ input,select,button,.gauge,.legend-item,.check-label{touch-action:manipulation}
 .tb-dot.static{background:#38bdf8;box-shadow:none;animation:none}
 @keyframes pulse{70%{box-shadow:0 0 0 6px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 .tb-clock{font:700 .72rem var(--mono);color:var(--cool);letter-spacing:.5px;padding:4px 9px;border:1px solid rgba(56,189,248,.35);border-radius:99px;background:rgba(56,189,248,.08);white-space:nowrap}
+.phone-count{display:none}
+.date-badge.mode-live{color:var(--grn);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}
+.date-badge.mode-stale,.date-badge.mode-cached{color:var(--warn);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+.date-badge.mode-historical{color:var(--alert);border-color:rgba(251,146,60,.45);background:rgba(251,146,60,.12)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:-9999px;top:8px;width:auto;height:auto;clip:auto;background:var(--cool);color:#06121c;font:700 .72rem var(--mono);padding:8px 14px;border-radius:99px;z-index:2000;text-decoration:none}
+.skip-link:focus{left:8px}
+.map-local-bar{display:none;position:absolute;left:10px;right:10px;bottom:36px;z-index:1100;gap:8px}
+.map-local-bar input{flex:1 1 auto;min-width:0;padding:9px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:600 .8rem var(--mono)}
+.map-local-bar .btn{flex:0 0 auto;background:var(--card)}
+.status-pill.failed{color:var(--danger);border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.1)}
+.status-pill.failed .tb-dot{background:var(--danger);animation:none;box-shadow:none}
+#mapFail{position:absolute;top:10px;left:10px;right:10px;z-index:1200}
+.local-card{position:sticky;top:10px;z-index:6}
+.local-card .starter{font-size:.72rem;color:var(--dim);line-height:1.45;margin:0 0 8px}
+.local-card .starter b{color:var(--txt)}
+.data-banner{margin-bottom:8px;color:var(--warn);background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.35)}
+.data-banner b{color:var(--txt)}
+.proxy-details{width:100%}
+.proxy-details summary{cursor:pointer;font:600 .66rem var(--mono);letter-spacing:.3px;color:var(--dim);padding:4px 0}
+.proxy-details summary:hover{color:var(--txt)}
+.proxy-hint{font-size:.68rem;color:var(--dim);line-height:1.45;padding:2px 0 4px}
+.warn .more-link{color:var(--cool)}
+.warn details{margin-top:4px}
+.warn summary{cursor:pointer;font:600 .66rem var(--mono);color:var(--cool)}
+.mk-wrap{background:none;border:none}
+.mk{width:24px;height:24px;margin:2px;border-radius:50%;background:#14202b;border:2px solid #070b10;display:flex;align-items:center;justify-content:center;font:800 11px var(--mono);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.mk span{pointer-events:none}
+.mk-alert{background:#fbbf24;color:#231a00;outline:2px solid rgba(251,191,36,.55)}
+.mk-warning{background:#fb923c;color:#231106;border-radius:7px;outline:2px solid rgba(251,146,60,.55)}
+.mk-danger{background:#f87171;color:#2b0606;border-radius:6px;transform:rotate(45deg);outline:2px solid rgba(248,113,113,.55)}
+.mk-danger span{transform:rotate(-45deg)}
+.mk-rising{background:#241a33;color:#c4b5fd;border:2px dashed #a78bfa}
+.leaflet-popup-content-wrapper{background:#0e151d;color:#e6eef6;border:1px solid #2a3d4f;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.leaflet-popup-tip{background:#0e151d;border:1px solid #2a3d4f}
+.leaflet-popup-content{margin:12px 14px;font:400 13px/1.5 'Segoe UI',system-ui,sans-serif;max-height:min(54vh,440px);overflow-y:auto}
+.leaflet-popup-content a{color:#38bdf8}
+.gpop-title{font:700 1rem/1.3 'Segoe UI',system-ui,sans-serif;outline:none}
+.gpop-meta{color:#8598aa;font-size:.75rem}
+.gpop-status{font:800 .78rem var(--mono);letter-spacing:.4px;text-transform:uppercase;margin-top:4px}
+.gpop-big{font:800 1.02rem var(--mono)}
+.gpop-sec{margin-top:9px}
+.gpop-sec-h{font:600 .62rem var(--mono);letter-spacing:.3px;text-transform:uppercase;color:#8598aa;margin-bottom:2px}
+.gpop-thr{font:600 .68rem var(--mono);color:#8598aa}
+.gpop-rising{color:#a78bfa;font-weight:700}
+.gpop-forecast{color:#38bdf8}
+.gpop-updated{color:#8598aa;font-size:.7rem;margin-top:8px}
+.gpop-links{margin-top:6px;font-size:.72rem}
 .status-pill.live{color:#22c55e;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}
 .status-pill.stale,.status-pill.hist{color:var(--warn);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
 .status-pill.stale .tb-dot,.status-pill.hist .tb-dot{background:var(--warn);box-shadow:none;animation:none}
-.disclaimer{font:600 .6rem var(--mono);color:var(--warn);letter-spacing:.2px;line-height:1.3}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:5px 11px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--dim);font:600 .66rem var(--mono);letter-spacing:.3px;transition:.2s}
+.disclaimer{font:600 .75rem var(--mono);color:var(--warn);letter-spacing:.2px;line-height:1.35}
+.fresh-pop{position:fixed;top:118px;right:12px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 140px);overflow-y:auto;z-index:1500;margin:0;box-shadow:var(--shadow)}
+.fresh-title{font:700 .78rem var(--sans);color:var(--txt);margin-bottom:6px}
+.fresh-row{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.7rem}
+.fresh-row b{color:var(--dim);font-weight:600}
+.fresh-row span{text-align:right;overflow-wrap:anywhere}
+.fresh-note{margin-top:6px;font-size:.68rem;line-height:1.45;color:var(--dim)}
+.fresh-pop .btn{margin-top:8px}
+.source-details summary,.arus-details summary{cursor:pointer;list-style-position:outside}
+.arus-details>summary{font-size:.85rem;font-weight:800;display:flex;align-items:center;gap:6px}
+.source-details>summary{font:600 .68rem var(--mono);color:var(--dim);line-height:1.45;padding:3px 0}
+.source-details>summary:hover,.arus-details>summary:hover{color:var(--txt)}
+.leaflet-control-zoom a,.leaflet-bar a{background:var(--card)!important;color:var(--txt)!important;border-color:var(--line2)!important}
+.leaflet-control-attribution{background:rgba(7,11,16,.75)!important;color:var(--dim)!important}
+.leaflet-control-attribution a{color:var(--cool)!important}
+.tb-dot.manual{background:var(--dim2)}
+.legend-items .mk{width:18px;height:18px;margin:0;font-size:9px;border-width:1.5px;flex-shrink:0}
+.legend-layer{display:none}
+.legend-layer.on{display:inline-flex}
+.legend-rain-scale{display:none;gap:4px;align-items:center;font:600 .6rem var(--mono);color:var(--dim)}
+.legend-rain-scale.on{display:inline-flex}
+.legend-rain-scale .legend-dot{width:8px;height:8px}
+.map-reset{position:absolute;top:10px;right:10px;z-index:1100}
+.card details>summary{cursor:pointer;font:600 .62rem var(--mono);letter-spacing:.3px;color:var(--cool);padding:2px 0}
+.card details>summary:hover{color:var(--txt)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:7px 12px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--dim);font:600 .66rem var(--mono);letter-spacing:.3px;transition:.2s}
 .btn.primary{background:var(--cool);color:#06121c;border-color:transparent;font-weight:700}
+.btn.primary:hover{color:#06121c;filter:brightness(1.08)}
+::placeholder{color:var(--dim)}
 .btn:disabled{opacity:.6;cursor:wait}
-select.interval{min-height:30px;padding:5px 9px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 .66rem var(--mono);max-width:100%}
-.settings-btn{display:none}
+select.interval{min-height:44px;padding:7px 10px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 .66rem var(--mono);max-width:100%}
+.settings-btn{display:inline-flex}
 @media(hover:hover){
   .btn:hover{color:var(--txt);border-color:var(--cool)}
   .gauge[data-idx]:hover{border-color:var(--line2);filter:brightness(1.12)}
 }
 .gauge[data-idx]:active{filter:brightness(1.18)}
 
-.legend-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px;border-top:1px solid var(--line);background:rgba(14,21,29,.6);font:600 .62rem var(--mono);color:var(--dim)}
+.legend-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px;border-top:1px solid var(--line);background:rgba(14,21,29,.6);font:600 .75rem var(--mono);color:var(--dim)}
 .legend-items{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .legend-item{display:inline-flex;align-items:center;gap:5px}
 .legend-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.2);flex-shrink:0}
 .legend-dot.normal{background:#22c55e}.legend-dot.alert{background:#fbbf24}.legend-dot.warning{background:#fb923c}.legend-dot.danger{background:#f87171}
-.settings-panel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.settings-panel{display:none}
+body.settings-open .settings-backdrop{display:block;position:fixed;inset:0;z-index:1400;background:rgba(0,0,0,.55)}
+body.settings-open .settings-panel{display:flex;position:fixed;top:118px;right:12px;width:min(430px,calc(100vw - 24px));z-index:1450;flex-direction:column;align-items:stretch;gap:10px;margin:0;padding:14px;background:var(--bg);border:1px solid var(--line2);border-radius:12px;box-shadow:0 -12px 36px rgba(0,0,0,.55);max-height:calc(100vh - 140px);overflow-y:auto}
+body.settings-open .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 .9rem var(--sans)}
 .sheet-head{display:none}
 .set-row{display:flex;align-items:center;gap:6px}
 .set-row label,[for="interval"],[for="basemap"]{color:var(--dim)}
@@ -69,8 +146,10 @@ select.interval{min-height:30px;padding:5px 9px;border-radius:99px;border:1px so
 .check-row{display:flex;align-items:center;gap:8px}
 .check-label{display:inline-flex;align-items:center;gap:6px}
 input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
-#proxyUrl{padding:5px 9px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 .66rem var(--mono);width:230px;max-width:100%}
-#gaugeSearch{width:100%;padding:9px 12px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:600 .8rem var(--mono)}
+#proxyUrl{padding:9px 12px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 .66rem var(--mono);width:230px;max-width:100%;min-height:44px}
+#proxyUrl.invalid{border-color:var(--danger);box-shadow:0 0 0 1px rgba(248,113,113,.35)}
+.field-error{color:var(--danger);font-size:.68rem;line-height:1.4;padding:2px 0}
+#gaugeSearch{width:100%;padding:9px 12px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:600 .8rem var(--mono);min-height:44px}
 .rain-scale{display:inline-flex;align-items:center;gap:3px;font-size:.58rem}
 .settings-backdrop{display:none}
 
@@ -80,27 +159,30 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 .side{background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
 .side>*{flex-shrink:0}
 .card{background:linear-gradient(160deg,var(--card),var(--card));border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
-.card h3{font-size:.85rem;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
-.card h3 .ico{font-size:.9rem}
+.card h2{font-size:.85rem;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.card h2 .ico{font-size:.9rem;display:inline-flex;align-items:center}
+.ico-svg{width:1em;height:1em;display:inline-block;vertical-align:-.14em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
-.stat .n{font:800 1.3rem var(--mono);line-height:1}
-.stat .l{font:600 .58rem var(--mono);color:var(--dim);margin-top:2px;letter-spacing:.3px;text-transform:uppercase}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;width:100%;font:inherit;color:inherit;cursor:pointer;min-height:48px}
+.stat:hover{border-color:var(--line2)}
+.stat[aria-pressed="true"]{border-color:var(--cool);box-shadow:0 0 0 1px var(--cool) inset;background:rgba(56,189,248,.08)}
+.stat .n{display:block;font:800 1.3rem var(--mono);line-height:1}
+.stat .l{display:block;font:600 .75rem var(--mono);color:var(--dim);margin-top:2px;letter-spacing:.3px;text-transform:uppercase}
 .stat.normal .n{color:#22c55e}.stat.alert .n{color:#fbbf24}.stat.warning .n{color:#fb923c}.stat.danger .n{color:#f87171}
-.gauge-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.gauge-list{display:flex;flex-direction:column;gap:6px}
 .near-row{display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .near-row #gaugeSearch{margin-bottom:0;flex:1 1 auto;min-width:0}
 .near-row .btn{flex:0 0 auto;white-space:nowrap}
 .near-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px;font:700 .66rem var(--mono);letter-spacing:.4px;text-transform:uppercase;color:var(--cool)}
-.near-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;max-height:340px;overflow-y:auto}
+.near-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .gauge{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim2);border-radius:8px;padding:8px;font-size:.75rem;line-height:1.35}
 .gauge.normal{border-left-color:#22c55e}.gauge.alert{border-left-color:#fbbf24}.gauge.warning{border-left-color:#fb923c}.gauge.danger{border-left-color:#f87171}.gauge.rising{border-left-color:#a78bfa;background:linear-gradient(160deg,#1b2434,#241a33)}
-.rising-head{font:700 .66rem var(--mono);letter-spacing:.4px;color:var(--violet);padding:2px 2px 0;text-transform:uppercase}
+.rising-head{font:700 .75rem var(--mono);letter-spacing:.4px;color:var(--violet);padding:2px 2px 0;text-transform:uppercase}
 .gauge .name{display:block;font-weight:700;font-size:.8rem;margin-bottom:2px;overflow-wrap:anywhere}
 .gauge[data-idx]{cursor:pointer}
 .gauge .meta{display:block;color:var(--dim);font-size:.68rem;line-height:1.4;overflow-wrap:anywhere}
 .gauge .lvl{font:800 .7rem var(--mono);float:right;margin-left:6px}
-.warn-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+.warn-list{display:flex;flex-direction:column;gap:6px}
 .warn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.72rem;min-width:0}
 .warn .title{font-weight:700;font-size:.78rem;margin-bottom:3px;color:var(--warn);overflow-wrap:anywhere}
 .warn .meta{color:var(--dim);font-size:.66rem;overflow-wrap:anywhere}
@@ -123,6 +205,7 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px);text-align:center;background:var(--card);border:1px solid var(--line2);border-radius:99px;padding:8px 16px;font:600 .7rem var(--mono);color:var(--txt);z-index:1400;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.show{opacity:1}
 .date-badge{display:inline-block;font:700 .62rem var(--mono);color:var(--warn);border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);border-radius:99px;padding:4px 9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.date-badge #tbDateAge:not([hidden]):not(:empty)::before{content:' · '}
 
 #arusCard[hidden]{display:none}
 .arus-badge{margin-left:auto;font:700 .56rem var(--mono);letter-spacing:.4px;padding:3px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}
@@ -150,21 +233,24 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 
 @media(max-width:900px){
   .topbar{backdrop-filter:none;background:var(--bg)}
-  .topbar-inner{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:8px;flex-wrap:nowrap}
+  .topbar-inner{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:8px;flex-wrap:wrap}
   .brand{flex:1 1 auto}
-  .brand-txt b{font-size:.82rem}
-  .tb-stats{margin-left:0;flex:0 0 auto;flex-wrap:nowrap}
-  .tb-chip:not(.status-pill),.tb-clock{display:none}
-  .tb-stats .btn{min-width:44px;min-height:44px;padding:0 12px;font-size:.78rem}
-  .tb-stats .btn-label{display:none}
+  .brand-txt b,.brand-title{font-size:.82rem}
+  .tb-stats{margin-left:auto;flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end}
+  .tb-chip:not(.status-pill):not(.phone-count),.tb-clock{display:none}
+  .phone-count{display:inline-flex}
+  .map-local-bar{display:flex}
+  .map-local-bar input,.map-local-bar .btn{min-height:44px;font-size:16px}
+  .tb-stats .btn{min-width:44px;min-height:44px;padding:0 10px;font-size:.72rem}
+  .tb-stats .btn-label{display:inline}
   .settings-btn{display:inline-flex}
-  .date-badge{font-size:.58rem;padding:4px 7px;max-width:128px}
-  .legend-bar{padding:6px 10px;gap:6px;font-size:.66rem}
+  .date-badge{font-size:.58rem;padding:4px 7px;max-width:172px}
+  .legend-bar{padding:6px 10px;gap:6px;font-size:.75rem}
   .legend-items{gap:8px}
-  .legend-extra{display:none}
+  .legend-extra{display:inline-flex}
   .settings-panel{display:none}
-  body.settings-open .settings-backdrop{display:block;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55)}
-  body.settings-open .settings-panel{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1250;flex-direction:column;align-items:stretch;gap:12px;max-height:82vh;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border:1px solid var(--line2);border-bottom:none;border-radius:18px 18px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.55);font:600 .8rem var(--sans)}
+  body.settings-open .settings-backdrop{display:block;position:fixed;inset:0;z-index:1400;background:rgba(0,0,0,.55)}
+  body.settings-open .settings-panel{display:flex;position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;z-index:1450;flex-direction:column;align-items:stretch;gap:12px;max-height:82vh;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border:1px solid var(--line2);border-bottom:none;border-radius:18px 18px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.55);font:600 .8rem var(--sans)}
   body.settings-open .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 .9rem var(--sans)}
   body.settings-open .set-row{justify-content:space-between;gap:10px;min-height:44px}
   body.settings-open .set-row>label,body.settings-open .check-label{font-size:.82rem}
@@ -185,12 +271,13 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
   .gauge{padding:10px;font-size:.78rem}
   .gauge .name{font-size:.88rem}
   .gauge .meta{font-size:.75rem;line-height:1.45}
-  .stat .l{font-size:.64rem}
+  .stat .l{font-size:.75rem}
   .warn{font-size:.78rem}.warn .title{font-size:.84rem}.warn .meta{font-size:.72rem}
   .wind{font-size:.76rem}.wind .loc{font-size:.84rem}.wind .row{font-size:.72rem}
   .note{font-size:.75rem}
   .status-line{font-size:.7rem}
-  .rising-head{font-size:.72rem}
+  .rising-head{font-size:.75rem}
+  .disclaimer{font-size:.75rem}
   .rain-scale{font-size:.68rem}
   .arus-meta{font-size:.7rem}
   .arus-stat span{font-size:.62rem}
@@ -205,10 +292,15 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 @media(max-width:640px){
   .brand-txt small{display:none}
   .wind-grid{grid-template-columns:1fr}
+  .date-badge.has-age #tbDateMain{display:none}
+  .date-badge.has-age #tbDateAge::before{content:none}
 }
 @media(max-width:480px){
-  .date-badge{display:none}
+  .date-badge{display:inline-block;max-width:140px}
   .status-pill{font-size:.62rem;padding:3px 7px}
+  .near-row{flex-wrap:wrap}
+  .near-row #gaugeSearch{flex:1 1 100%}
+  .near-row .btn{flex:1 1 100%;justify-content:center}
 }
 @media(max-width:420px){
   .brand-txt{display:none}
@@ -220,37 +312,48 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
   .app{flex:none;height:auto;overflow:visible;grid-template-rows:45vh minmax(320px,auto);grid-template-rows:45dvh minmax(320px,auto)}
   .side{overflow:visible}
 }
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#gaugeSearch">Skip to search</a>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand" role="group" aria-label="Malaysia Live Flood Map">
       <span class="brand-mark" aria-hidden="true">F</span>
-      <span class="brand-txt"><b>Malaysia Live Flood Map</b><small>Terrain + JPS gauges + wind/rain + warnings · single file</small></span>
+      <div class="brand-txt"><h1 class="brand-title">Malaysia Live Flood Map</h1><small>River levels and rain near you — Malaysia (MYT)</small></div>
     </div>
     <div class="tb-stats">
-      <span class="tb-chip" title="Page refreshes on a schedule. River-gauge data is historical; see the data date."><i class="tb-dot static" aria-hidden="true"></i>Auto-refresh</span>
-      <span class="tb-chip status-pill" id="statusPill" title="Data status"><i class="tb-dot" aria-hidden="true"></i><span id="statusPillTxt">Loading…</span></span>
-      <span class="tb-chip" id="tbGauges">0 gauges</span>
-      <span class="tb-chip" id="tbDanger">0 danger</span>
-      <span class="date-badge" id="tbDate">Data: --</span>
-      <span class="tb-clock" id="tbClock" title="Current time (Malaysia, MYT)">--:--:-- MYT</span>
-      <button type="button" class="btn primary" id="refreshBtn" aria-label="Refresh data">↻ <span class="btn-label">Refresh</span></button>
-      <button type="button" class="btn" id="shareBtn" aria-label="Copy link to this view">🔗 <span class="btn-label">Copy link</span></button>
-      <button type="button" class="btn settings-btn" id="settingsBtn" aria-controls="settingsPanel" aria-haspopup="dialog" aria-expanded="false" aria-label="Map settings">⚙ <span class="btn-label">Settings</span></button>
+      <span class="tb-chip" id="autoChip"><i class="tb-dot static" aria-hidden="true"></i><span id="autoChipTxt">Auto-refresh</span></span>
+      <button type="button" class="tb-chip status-pill" id="statusPill" aria-label="Data freshness details" aria-controls="freshPop" aria-expanded="false"><i class="tb-dot" aria-hidden="true"></i><span id="statusPillTxt">Loading…</span></button>
+      <span class="tb-chip" id="tbGauges">— gauges</span>
+      <span class="tb-chip" id="tbDanger">— danger</span>
+      <span class="tb-chip phone-count" id="phoneCountdown" title="Next auto-refresh">Next --:--</span>
+      <span class="date-badge" id="tbDate"><span id="tbDateMain">Data: --</span><span id="tbDateAge"></span></span>
+      <span class="tb-clock" id="tbClock" title="Current time (Malaysia, MYT)">--:-- MYT</span>
+      <button type="button" class="btn primary" id="refreshBtn" aria-label="Refresh data"><span aria-hidden="true">↻</span> <span class="btn-label">Refresh</span></button>
+      <button type="button" class="btn" id="shareBtn" aria-label="Copy map link"><svg class="ico-svg" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg> <span class="btn-label">Copy link</span></button>
+      <button type="button" class="btn settings-btn" id="settingsBtn" aria-controls="settingsPanel" aria-haspopup="dialog" aria-expanded="false" aria-label="Map settings"><svg class="ico-svg" aria-hidden="true" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> <span class="btn-label">Settings</span></button>
     </div>
   </div>
   <div class="legend-bar">
     <div class="legend-items">
-      <span class="legend-item"><span class="legend-dot alert"></span>Alert</span>
-      <span class="legend-item"><span class="legend-dot danger"></span>Danger</span>
-      <span class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span>Heavy rain, level normal</span>
-      <span class="legend-item legend-extra" style="color:var(--dim2)">Map shows Alert, Danger &amp; heavy-rain gauges only</span>
+      <span class="legend-item"><span class="legend-dot normal"></span>Normal (search/list)</span>
+      <span class="legend-item"><span class="mk mk-alert"><span>A</span></span>Alert</span>
+      <span class="legend-item"><span class="mk mk-warning"><span>W</span></span>Warning</span>
+      <span class="legend-item"><span class="mk mk-danger"><span>D</span></span>Danger</span>
+      <span class="legend-item"><span class="mk mk-rising"><span>R</span></span>Rising risk — heavy rain, level normal</span>
+      <span class="legend-item legend-layer" id="legendRain"><span class="legend-dot" style="background:#38bdf8"></span>Rain stations (today)</span>
+      <span class="legend-item legend-layer" id="legendClimate"><span class="legend-dot" style="background:#f97316"></span>Flood-prone (Selangor only)</span>
+      <span class="legend-rain-scale" id="legendRainScale" aria-label="Rain today colour scale"><span class="legend-dot" style="background:#64748b"></span>0 <span class="legend-dot" style="background:#38bdf8"></span>≤10 <span class="legend-dot" style="background:#34d399"></span>≤30 <span class="legend-dot" style="background:#fbbf24"></span>≤60 <span class="legend-dot" style="background:#f87171"></span>&gt;60 mm</span>
+      <span class="legend-item legend-extra" style="color:var(--dim)">Map marks Alert, Warning, Danger &amp; rising-risk gauges by default; search shows matching Normal gauges too.</span>
     </div>
-    <span class="disclaimer">Screening data only — follow official JPS/MET warnings.</span>
+    <span class="disclaimer">Screening data only — follow official <a href="https://publicinfobanjir.water.gov.my" target="_blank" rel="noopener noreferrer">JPS</a>/<a href="https://www.met.gov.my" target="_blank" rel="noopener noreferrer">MET</a> warnings. Ikuti amaran rasmi JPS/MET.</span>
     <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="Map settings" aria-modal="false">
-      <div class="sheet-head"><b>Map settings</b><button type="button" class="btn primary" id="settingsClose">Done</button></div>
+      <div class="sheet-head"><b>Map settings</b><button type="button" class="btn primary" id="settingsClose" aria-label="Close map settings">Close</button></div>
+      <div class="proxy-hint">Changes apply immediately.</div>
       <div class="set-row">
         <label for="interval">Auto-refresh</label>
         <div class="set-ctrl">
@@ -267,16 +370,22 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
       <div class="set-row">
         <label for="basemap">Basemap</label>
         <select id="basemap" class="interval">
-          <option value="topo">Terrain (OpenTopoMap)</option>
-          <option value="osm">Street (OSM)</option>
-          <option value="esri">Street (Esri)</option>
-          <option value="sat">Satellite (Esri)</option>
+          <option value="topo">Terrain</option>
+          <option value="osm">Street — OSM</option>
+          <option value="esri">Street — Esri</option>
+          <option value="sat">Satellite — Esri</option>
         </select>
       </div>
-      <div class="set-row">
-        <label for="proxyUrl">JPS proxy</label>
-        <input id="proxyUrl" type="text" value="http://127.0.0.1:8899/jps" autocomplete="off" spellcheck="false">
-      </div>
+      <details class="proxy-details">
+        <summary>Advanced: local JPS proxy (developers)</summary>
+        <div class="set-row">
+          <label for="proxyUrl">JPS proxy</label>
+          <input id="proxyUrl" type="text" value="http://127.0.0.1:8899/jps" autocomplete="off" spellcheck="false" aria-describedby="proxyError">
+          <button type="button" class="btn" id="proxyReset">Reset</button>
+        </div>
+        <div class="field-error" id="proxyError" role="alert" hidden></div>
+        <div class="proxy-hint">Only needed when you run <code>jps_proxy.py</code> on this computer. Leave the default unless you changed its address — the hosted snapshot works without it.</div>
+      </details>
       <div class="set-row check-row">
         <label for="climateToggle" class="check-label">
           <input id="climateToggle" type="checkbox" style="accent-color:var(--warn)">
@@ -299,64 +408,86 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
     </div>
   </div>
 </header>
+<div class="note fresh-pop" id="freshPop" role="dialog" aria-label="Data freshness details" hidden></div>
 <div class="settings-backdrop" id="settingsBackdrop" aria-hidden="true"></div>
 
-<div class="app">
-  <div class="map-wrap"><div id="map" role="region" aria-label="Malaysia flood map"></div></div>
+<main class="app">
+  <div class="map-wrap"><div id="map" role="region" aria-label="Malaysia flood map"></div>
+    <div class="note" id="mapFail" hidden><b>Map library failed to load.</b> Lists, search and near-me still work below — or <button type="button" class="btn" onclick="location.reload()">reload the page</button>.</div>
+    <div class="map-local-bar">
+      <input id="mapSearch" type="search" placeholder="Search town or station…" aria-label="Search gauges">
+      <button type="button" class="btn primary" id="mapNearBtn" aria-label="Find gauges near me · Dekat saya" title="Near me · Dekat saya"><svg class="ico-svg" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> Near me</button>
+    </div>
+    <button type="button" class="btn map-reset" id="resetViewBtn">Malaysia</button>
+  </div>
   <aside class="side">
-    <div class="card">
-      <h3><span class="ico">📊</span>River Gauges (JPS)</h3>
-      <div class="stat-grid">
-        <div class="stat normal"><div class="n" id="stNormal">0</div><div class="l">Normal</div></div>
-        <div class="stat alert"><div class="n" id="stAlert">0</div><div class="l">Alert</div></div>
-        <div class="stat warning"><div class="n" id="stWarn">0</div><div class="l">Warning</div></div>
-        <div class="stat danger"><div class="n" id="stDanger">0</div><div class="l">Danger</div></div>
-      </div>
+    <div class="card local-card">
+      <h2><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>Check your area · Kawasan anda</h2>
+      <p class="starter"><b>Start here:</b> search your town or tap Near me to check your river. <span>Mula di sini: cari kawasan anda atau tekan Dekat saya.</span> Press <kbd>/</kbd> to search.</p>
       <div class="near-row">
-        <input id="gaugeSearch" type="search" placeholder="Search station, district, state, basin…" aria-label="Search gauges" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:600 .72rem var(--mono)">
-        <button type="button" class="btn" id="nearBtn" aria-label="Find gauges near me">📍 Near me</button>
+        <input id="gaugeSearch" type="search" placeholder="Search town or station…" aria-label="Search gauges by town, district, state or station">
+        <button type="button" class="btn primary" id="nearBtn" aria-label="Find gauges near me"><svg class="ico-svg" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> Near me · Dekat saya</button>
       </div>
-      <div id="nearResults" aria-live="polite"></div>
-      <div class="gauge-list" id="gaugeList"><div class="empty"><span class="spinner"></span>Loading gauges…</div></div>
+      <div id="nearResults"></div>
+      <div class="note" id="loadProgress" hidden style="margin-top:6px"></div>
+      <div class="status-line" id="statusLine" style="margin-top:6px">Ready.</div>
+      <div class="sr-only" id="searchAnnouncer" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h2><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 18v-6"/><path d="M13 18V8"/><path d="M18 18V5"/></svg></span>River Gauges (JPS)</h2>
+      <div class="stat-grid">
+        <button type="button" class="stat normal" data-filter="NORMAL" aria-pressed="false"><span class="n" id="stNormal">—</span><span class="l">Normal</span></button>
+        <button type="button" class="stat alert" data-filter="ALERT" aria-pressed="false"><span class="n" id="stAlert">—</span><span class="l">Alert</span></button>
+        <button type="button" class="stat warning" data-filter="WARNING" aria-pressed="false"><span class="n" id="stWarn">—</span><span class="l">Warning</span></button>
+        <button type="button" class="stat danger" data-filter="DANGER" aria-pressed="false"><span class="n" id="stDanger">—</span><span class="l">Danger</span></button>
+      </div>
+      <div class="note data-banner" id="dataBanner" hidden></div>
+      <div class="gauge-list" id="gaugeList" tabindex="-1"><div class="empty"><span class="spinner"></span>Loading gauges…</div></div>
       <div class="note" style="margin-top:6px">Gauge data date: <b id="dataDate">--</b> · Source: <b id="dataSource">--</b></div>
     </div>
-    <div class="card" id="arusCard" hidden>
-      <h3><span class="ico">🌊</span>ARUS Basin Context<span class="arus-badge" id="arusFresh" title="ARUS context freshness"></span></h3>
-      <div id="arusBody"><div class="empty"><span class="spinner"></span>Loading ARUS context…</div></div>
-      <div class="note" style="margin-top:6px">
-        Screening context from the <a href="https://arus.mata.ngo" target="_blank" rel="noopener noreferrer">ARUS / MATA</a> public API, served from the hourly same-origin snapshot (direct API fallback when reachable). This is contextual information, <b>not an official forecast or hydraulic simulation</b> — follow JPS/MET warnings. Project: <a href="https://github.com/farhan-syah/arus" target="_blank" rel="noopener noreferrer">farhan-syah/arus</a>.
-      </div>
-    </div>
     <div class="card">
-      <h3><span class="ico">🌬️</span>Wind &amp; Rain (Open-Meteo)</h3>
-      <div class="wind-grid" id="windGrid"><div class="empty"><span class="spinner"></span>Loading weather…</div></div>
-      <div class="note" style="margin-top:6px">Live wind direction, speed and precipitation. Updates with the refresh interval.</div>
-    </div>
-    <div class="card">
-      <h3><span class="ico">⚠️</span>MET Malaysia Warnings</h3>
+      <h2><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><circle cx="12" cy="17" r=".5"/></svg></span>MET Malaysia Warnings<a href="https://www.met.gov.my" target="_blank" rel="noopener noreferrer" class="more-link" style="margin-left:auto;font:600 .62rem var(--mono)">met.gov.my ↗</a></h2>
       <div class="warn-list" id="warnList"><div class="empty"><span class="spinner"></span>Loading warnings…</div></div>
     </div>
     <div class="card">
-      <h3><span class="ico">ℹ️</span>Data Source &amp; Freshness<a href="https://github.com/MoistMalone76/malaysia-flood-map#data-sources-and-freshness" target="_blank" rel="noopener noreferrer" style="margin-left:auto;font:600 .62rem var(--mono)">GitHub ↗</a></h3>
-      <div class="note">
-        <b>Live JPS:</b> from the local proxy (<code>jps_proxy.py</code>, port 8899) when reachable; else from <code>data/latest.json</code>, an hourly Public Infobanjir snapshot committed by GitHub Actions (this is what lets the hosted GitHub Pages copy show live gauges); else the historical api.data.gov.my feed.<br>
-        <b>Fallback:</b> api.data.gov.my/flood-warning (JPS data). This feed stopped updating on 23 Feb 2024, so river levels are historical when the proxy is off.<br>
-        <b>Wind/rain:</b> Open-Meteo (live, keyless, CORS open). Hourly rain per gauge comes from Open-Meteo hourly precipitation at the gauge's coordinates; "today" rain comes from the nearest JPS rainfall station matched by the proxy (distance shown), falling back to the district average. "Rain next 6h / 24h" is the Open-Meteo <b>model forecast</b> for the next hours, not observed rain.<br>
-        <b>Warnings:</b> MET Malaysia via api.data.gov.my (live).<br>
-        <b>ARUS context:</b> basin screening context from the ARUS/MATA public API, committed hourly to <code>data/arus-context.json</code> by GitHub Actions (the upstream API sends no CORS header); a direct fetch is attempted as fallback. Hidden when unavailable. It is not an official forecast or hydraulic simulation.<br>
-        <b>Near me:</b> your location is used once, in the browser only, to sort gauges by distance. It is not sent to a server.
-      </div>
+      <h2><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg></span>Wind &amp; Rain (Open-Meteo)</h2>
+      <div class="wind-grid" id="windGrid"><div class="empty"><span class="spinner"></span>Loading weather…</div></div>
+      <div class="note" style="margin-top:6px">Wind for 8 reference cities — updated <b id="windUpdated">--</b>. Live wind direction, speed and precipitation; updates with the refresh interval.</div>
     </div>
-    <div class="status-line" id="statusLine" role="status" aria-live="polite">Ready.</div>
+    <div class="card" id="arusCard" hidden>
+      <details class="arus-details">
+        <summary><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></span>ARUS Basin Context<span class="arus-badge" id="arusFresh" title="ARUS context freshness"></span></summary>
+        <div id="arusBody" style="margin-top:8px"><div class="empty"><span class="spinner"></span>Loading ARUS context…</div></div>
+        <div class="note" style="margin-top:6px">
+          Screening context from the <a href="https://arus.mata.ngo" target="_blank" rel="noopener noreferrer">ARUS / MATA</a> public API, served from the hourly same-origin snapshot (direct API fallback when reachable). <b>Plain terms:</b> p50 is the middle rainfall estimate; p10–p90 is the lower–upper likely range; tide is in metres above mean sea level. This is contextual information, <b>not an official forecast or hydraulic simulation</b> — follow JPS/MET warnings. Project: <a href="https://github.com/farhan-syah/arus" target="_blank" rel="noopener noreferrer">farhan-syah/arus</a>.
+        </div>
+      </details>
+    </div>
+    <div class="card">
+      <h2><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".5"/></svg></span>Data Source &amp; Freshness<a href="https://github.com/MoistMalone76/malaysia-flood-map#data-sources-and-freshness" target="_blank" rel="noopener noreferrer" style="margin-left:auto;font:600 .62rem var(--mono)">GitHub ↗</a></h2>
+      <details class="source-details">
+        <summary id="dataSourceSummary">Show source &amp; freshness details</summary>
+        <div class="note" style="margin-top:6px">
+          <b>Live JPS:</b> from the local proxy (<code>jps_proxy.py</code>, port 8899) when reachable; else from <code>data/latest.json</code>, an hourly Public Infobanjir snapshot committed by GitHub Actions (this is what lets the hosted GitHub Pages copy show live gauges); else the historical api.data.gov.my feed.<br>
+          <b>Fallback:</b> api.data.gov.my/flood-warning (JPS data). This feed stopped updating on 23 Feb 2024, so river levels are historical when the proxy is off.<br>
+          <b>Wind/rain:</b> Open-Meteo (live, keyless, CORS open). Hourly rain per gauge comes from Open-Meteo hourly precipitation at the gauge's coordinates; "today" rain comes from the nearest JPS rainfall station matched by the proxy (distance shown), falling back to the district average. "Rain next 6h / 24h" is the Open-Meteo <b>model forecast</b> for the next hours, not observed rain.<br>
+          <b>Warnings:</b> MET Malaysia via api.data.gov.my (live).<br>
+          <b>ARUS context:</b> basin screening context from the ARUS/MATA public API, committed hourly to <code>data/arus-context.json</code> by GitHub Actions (the upstream API sends no CORS header); a direct fetch is attempted as fallback. Hidden when unavailable. It is not an official forecast or hydraulic simulation.<br>
+          <b>Near me:</b> your location is used once, in the browser only, to sort gauges by distance. It is not sent to a server.
+        </div>
+      </details>
+    </div>
   </aside>
-</div>
+</main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const $ = id => document.getElementById(id);
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2600)}
+function toast(msg,ms=2600){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),Number.isFinite(ms)?ms:2600)}
 function fmtTime(d){return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Kuala_Lumpur'})}
+function fmtHM(d){return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'})+' MYT'}
+function prefersReducedMotion(){return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function fmtNum(v,digits=1){const n=Number(v);if(!Number.isFinite(n))return '--';const p=Math.pow(10,digits);return String(Math.round(n*p)/p)}
 function fmtStamp(iso){if(!iso)return '--';const t=Date.parse(iso);return Number.isFinite(t)?new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Kuala_Lumpur',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' MYT':String(iso)}
 function fmtAge(sec){const n=Number(sec);if(!Number.isFinite(n)||n<0)return '';if(n<60)return Math.round(n)+'s ago';if(n<3600)return Math.round(n/60)+' min ago';if(n<86400)return (n/3600).toFixed(1)+' h ago';return Math.round(n/86400)+' d ago'}
@@ -365,7 +496,11 @@ function rv(v){return esc(v==null?'—':v)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // AbortSignal that fires after ms (fetch timeouts, so a hung upstream can't block fallbacks)
 function fetchTimeout(ms){ const c=new AbortController(); setTimeout(()=>c.abort(),ms); return c.signal; }
-function popupOpts(){ return {maxWidth: Math.min(280, Math.max(180, window.innerWidth - 48))}; }
+function popupOpts(){
+  const mh = document.getElementById('map') ? document.getElementById('map').clientHeight : 0;
+  const cap = mh > 0 ? Math.max(170, mh - 84) : Math.round(Math.min(460, window.innerHeight * 0.62));
+  return {maxWidth: Math.min(320, Math.max(180, window.innerWidth - 48)), maxHeight: Math.round(Math.min(460, cap))};
+}
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 // Normalize Public Infobanjir's DD/MM/YYYY HH:MM and ISO dates to a sortable
@@ -395,22 +530,29 @@ function parseHash(){
 const H0 = parseHash();
 let activeGaugeId = null;
 let pendingGauge = H0.g || null;
+let gaugeFilter = null;
+let lastNear = null;
+let pendingLocate = false;
 // Keep the address bar in step with the view so the link can be copied or shared.
-function updateHash(){
+let applyingHash=false;
+function updateHash(push){
+  if(applyingHash) return;
   const p=new URLSearchParams();
   if(map && map._loaded){ const c=map.getCenter(); p.set('lat', c.lat.toFixed(4)); p.set('lon', c.lng.toFixed(4)); p.set('z', map.getZoom()); }
   const b=$('basemap').value; if(b && b!=='topo') p.set('b', b);
   if($('rainToggle').checked) p.set('rain','1');
   if($('climateToggle').checked) p.set('climate','1');
   if(activeGaugeId!=null && activeGaugeId!=='') p.set('g', activeGaugeId);
-  try{ history.replaceState(null,'','#'+p.toString()); }catch(e){}
+  const h='#'+p.toString();
+  if(location.hash===h) return;
+  try{ if(push) history.pushState(null,'',h); else history.replaceState(null,'',h); }catch(e){}
 }
 function fallbackCopy(url){
   const ta=document.createElement('textarea'); ta.value=url; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
   document.body.appendChild(ta); ta.select();
   let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
   ta.remove();
-  toast(ok?'Link copied':'Copy failed — copy the address bar');
+  toast(ok?'Link copied':'Copy failed — copy the address bar', ok?2600:6000);
 }
 function shareLink(){
   updateHash();
@@ -420,6 +562,32 @@ function shareLink(){
   } else fallbackCopy(url);
 }
 // Header pill: Live / Stale / Historical, from the gauge source and newest reading age.
+let statusMeta={source:'Loading gauge data…',latest:'--',label:'Loading…',detail:'Loading gauge data…',mode:'loading'};
+function renderFreshPop(){
+  const pop=$('freshPop'); if(!pop || pop.hidden) return;
+  const m=statusMeta||{};
+  const ageT=mytNaive(m.latest);
+  const age=Number.isFinite(ageT)?fmtAge((Date.now()-ageT)/1000):'';
+  pop.innerHTML=`<div class="fresh-title">${esc(m.label||'Data freshness')}</div>
+    <div class="fresh-row"><b>Source</b><span>${esc(m.source||'--')}</span></div>
+    <div class="fresh-row"><b>Latest reading</b><span>${esc((m.latest&&m.latest!=='--')?m.latest+' MYT':'--')}</span></div>
+    ${age?`<div class="fresh-row"><b>Age</b><span>${esc(age)}</span></div>`:''}
+    <div class="fresh-note">${esc(m.detail||'')}</div>
+    <button type="button" class="btn" id="freshClose">Close</button>`;
+}
+function setFreshOpen(open){
+  const pop=$('freshPop'), pill=$('statusPill');
+  if(!pop || !pill) return;
+  if(open){
+    const tb=document.querySelector('.topbar');
+    const bottom=tb?tb.getBoundingClientRect().bottom:118;
+    pop.style.top=(bottom+8)+'px';
+    pop.style.maxHeight=Math.max(180, window.innerHeight-bottom-20)+'px';
+  }
+  pop.hidden=!open;
+  pill.setAttribute('aria-expanded', open?'true':'false');
+  if(open) renderFreshPop(); else pop.innerHTML='';
+}
 function updateStatusPill(latest, live){
   const pill=$('statusPill'), txt=$('statusPillTxt');
   const cached=/\bcached\b/i.test(gaugeSource) && !live;
@@ -431,18 +599,29 @@ function updateStatusPill(latest, live){
     label='Cached';
     detail='Cached gauge snapshot'+(ageH!=null?' ('+Math.round(ageH)+' h old)':'')+'. Latest reading '+latest+' MYT.';
   } else if(live){
-    if(ageH!=null && ageH<=3){ cls='live'; label='Live'; detail='Live gauge data. Latest reading '+latest+' MYT.'; }
+    if(ageH!=null && ageH<=2){ cls='live'; label='Live'; detail='Live gauge data. Latest reading '+latest+' MYT.'; }
     else { cls='stale'; label='Stale'; detail='Gauge snapshot is old'+(ageH!=null?' ('+Math.round(ageH)+' h)':'')+'. Latest reading '+latest+' MYT.'; }
   }
   pill.className='tb-chip status-pill '+cls;
   txt.textContent=label;
   pill.title=detail;
+  statusMeta={source:gaugeSource,latest,label,detail,mode:cls};
+  renderFreshPop();
+}
+function setPillFailed(detail){
+  const pill=$('statusPill'), txt=$('statusPillTxt');
+  if(!pill || !txt) return;
+  pill.className='tb-chip status-pill failed';
+  txt.textContent='Unavailable';
+  pill.title=detail||'Gauge data unavailable.';
+  statusMeta={source:gaugeSource,latest:'--',label:'Unavailable',detail:detail||'Gauge data unavailable.',mode:'failed'};
+  renderFreshPop();
 }
 function openGaugeFromHash(){
   if(!pendingGauge || !gauges.length) return;
   const id=String(pendingGauge); pendingGauge=null;
   const g=gauges.find(x=>String(x.station_id)===id);
-  if(g) flyToGauge(g);
+  if(g) flyToGauge(g,{fromHash:true});
 }
 
 const IND_COLOR = {NORMAL:'#22c55e',ALERT:'#fbbf24',WARNING:'#fb923c',DANGER:'#f87171'};
@@ -462,37 +641,67 @@ const WIND_LOCS = [
   {name:'Kuantan',lat:3.81,lon:103.33}
 ];
 
+const hasLeaflet = typeof L !== 'undefined';
+if(!hasLeaflet){
+  const mf = $('mapFail'); if(mf) mf.hidden = false;
+  const stub = ()=>{ const o={options:{}}; ['bindPopup','on','addTo','openPopup','remove','setLatLng','eachLayer'].forEach(m=>{o[m]=()=>o;}); o.getPopup=()=>null; o.getLatLng=()=>({lat:0,lng:0}); o._latlng={lat:0,lng:0}; return o; };
+  const stubGroup = ()=>{ const o=stub(); o.addLayer=()=>o; o.clearLayers=()=>{}; o.removeLayer=()=>{}; o.hasLayer=()=>false; return o; };
+  const stubMap = { _loaded:false,
+    setView(){return this;}, on(){return this;}, once(){return this;}, off(){return this;},
+    removeLayer(){}, hasLayer:()=>false, flyTo(){}, fitBounds(){}, closePopup(){return this;},
+    getZoom:()=>6, getCenter:()=>({lat:4.2,lng:108.5}) };
+  window.L = {
+    map: ()=>stubMap,
+    tileLayer: ()=>{ const o=stub(); o.on=()=>o; return o; },
+    layerGroup: stubGroup,
+    marker: stub, circleMarker: stub, circle: stub, polyline: stub,
+    divIcon: ()=>({}), latLngBounds: ()=>({}), latLng: (a,b)=>({lat:a,lng:b})
+  };
+}
 const map = L.map('map',{zoomControl:true});
 if(H0.lat!=null){ map.setView([H0.lat,H0.lon], H0.z!=null?Math.max(3,Math.min(18,Math.round(H0.z))):10); }
 else map.setView([4.2,108.5],6);
 let baseLayer = null;
+function watchTiles(layer, label){
+  let errs=0;
+  if(layer && layer.on) layer.on('tileerror', ()=>{ errs++; if(errs===3) toast(label+' tiles unavailable — map may be incomplete'); });
+}
 function setBasemap(kind){
   if(baseLayer) map.removeLayer(baseLayer);
   if(kind==='topo'){
     baseLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap (CC-BY-SA)'});
+    watchTiles(baseLayer, 'Terrain');
   } else if(kind==='sat'){
     baseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics'});
+    watchTiles(baseLayer, 'Satellite');
   } else if(kind==='esri'){
     baseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+    watchTiles(baseLayer, 'Street (Esri)');
   } else {
     const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
     let _oe=0;
     osm.on('tileerror',()=>{
       _oe++;
+      if(_oe===3) toast('Street (OSM) tiles unavailable — trying Street (Esri)');
       if(_oe>5 && map.hasLayer(osm)){
         map.removeLayer(osm);
         baseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+        watchTiles(baseLayer, 'Street (Esri)');
         baseLayer.addTo(map);
+        $('basemap').value = 'esri';
+        updateHash();
+        toast('Street (OSM) unavailable — showing Street (Esri)');
       }
     });
     baseLayer = osm;
   }
   baseLayer.addTo(map);
 }
-const initBase = ['topo','osm','esri','sat'].includes(H0.b) ? H0.b : 'topo';
+const savedBase=lsGet('basemap');
+const initBase = ['topo','osm','esri','sat'].includes(H0.b) ? H0.b : (['topo','osm','esri','sat'].includes(savedBase) ? savedBase : 'topo');
 $('basemap').value = initBase;
 setBasemap(initBase);
-$('basemap').addEventListener('change',e=>{setBasemap(e.target.value);updateHash();});
+$('basemap').addEventListener('change',e=>{lsSet('basemap',e.target.value);setBasemap(e.target.value);updateHash();});
 
 const gaugeLayer = L.layerGroup().addTo(map);
 const climateLayer = L.layerGroup();
@@ -506,16 +715,47 @@ function showLink(g){
   if(!r || g.latitude==null || r.latitude==null) return;
   linkLine = L.polyline([[g.latitude,g.longitude],[r.latitude,r.longitude]], {color:'#38bdf8', weight:2, dashArray:'6 6', opacity:.9, interactive:false}).addTo(map);
 }
-map.on('popupclose', ()=>{ if(linkLine){ map.removeLayer(linkLine); linkLine=null; } });
+let openGaugeSid = null;
+let markerBySid = {};
+let dataMode = 'loading';
+let switchingGauge = false;
+map.on('popupclose', ()=>{
+  const wasOpen=openGaugeSid;
+  openGaugeSid=null;
+  if(linkLine){ map.removeLayer(linkLine); linkLine=null; }
+  if(flyMarker){ const fm=flyMarker; flyMarker=null; try{ map.removeLayer(fm); }catch(e){} }
+  if(activeGaugeId!=null && !switchingGauge){ activeGaugeId=null; updateHash(); }
+  if(wasOpen){ resetCountdown(); updateAutoChip(); }
+});
 
 // Rising-risk flag: river level still NORMAL but rain already heavy (>=11 mm last hour
 // or >=30 mm / 3h, using hourly model rain or observed 1h rain).
 function isRisingRisk(g){
+  if(dataMode==='historical' || dataMode==='cached') return false;
   if((g.water_level_indicator||'NORMAL')!=='NORMAL') return false;
   // take the higher of observed 1h rain and model hourly rain — either source can flag it
   const h1 = Math.max(g.rainfall_hourly ? g.rainfall_hourly.h1 : -1, g.rainfall_latest_1hr!=null ? g.rainfall_latest_1hr : -1);
   const h3 = Math.max(g.rainfall_hourly ? g.rainfall_hourly.h3 : -1, g.rainfall_obs_3h!=null ? g.rainfall_obs_3h : -1);
   return h1>=11 || h3>=30;
+}
+function marginText(g){
+  const lvl=Number(g.water_level_current), d=Number(g.water_level_danger_level);
+  if(!Number.isFinite(lvl)) return '';
+  if(Number.isFinite(d)) return lvl>=d ? 'at or above Danger level' : (fmtNum(d-lvl)+' m below Danger');
+  return '';
+}
+function trendText(g){
+  const inc=Number(g.water_level_increment);
+  if(Number.isFinite(inc) && inc!==0) return (inc>0?'rising ':'falling ')+fmtNum(Math.abs(inc))+' m since previous reading';
+  const base=g.water_level_trend?String(g.water_level_trend):'';
+  return base || 'steady';
+}
+function compassDir(lat1,lon1,lat2,lon2){
+  const p=Math.PI/180;
+  const y=Math.sin((lon2-lon1)*p)*Math.cos(lat2*p);
+  const x=Math.cos(lat1*p)*Math.sin(lat2*p)-Math.sin(lat1*p)*Math.cos(lat2*p)*Math.cos((lon2-lon1)*p);
+  const deg=(Math.atan2(y,x)*180/Math.PI+360)%360;
+  return ['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8];
 }
 function rainChart(series){
   if(!series || !series.length) return '';
@@ -525,30 +765,68 @@ function rainChart(series){
     return `<div title="${esc(String(s.t||'').slice(11))} — ${esc(s.mm)} mm" style="flex:1;height:${pct}%;min-height:2px;background:${s.mm>0?'#38bdf8':'#2a3d4f'};border-radius:1px 1px 0 0"></div>`;
   }).join('');
   return `<div style="margin:4px 0 2px"><div style="display:flex;align-items:flex-end;gap:2px;height:38px">${bars}</div>`
-    + `<div style="display:flex;justify-content:space-between;color:#888;font-size:10px"><span>${esc(String(series[0].t||'').slice(11))}</span><span>mm/hour</span><span>${esc(String(series[series.length-1].t||'').slice(11))}</span></div></div>`;
+    + `<div style="display:flex;justify-content:space-between;color:#8598aa;font-size:10px"><span>${esc(String(series[0].t||'').slice(11))}</span><span>mm/hour</span><span>${esc(String(series[series.length-1].t||'').slice(11))}</span></div></div>`;
 }
 function gaugeMarker(g){
   const ind = indOf(g);
-  const c = isRisingRisk(g) ? '#a78bfa' : (IND_COLOR[ind] || '#8598aa');
-  const marker = L.circleMarker([g.latitude,g.longitude],{radius:7,fillColor:c,color:'#070b10',weight:1.5,fillOpacity:.9,opacity:1})
-    .bindPopup(`<div style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.4">
-      <b>${esc(g.station_name)}</b><br>
-      <span style="color:#555">${esc(g.main_basin||'')} · ${esc(g.district)}, ${esc(g.state)}</span><br>
-      <b style="color:${IND_COLOR[ind]}">${esc(ind)}</b> · ${esc(g.water_level_current)} m${isRisingRisk(g)?' · <b style="color:#a78bfa">RISING RISK — heavy rain, level still normal</b>':''}<br>
-      Normal ${esc(g.water_level_normal_level)} · Alert ${esc(g.water_level_alert_level)} · Warning ${esc(g.water_level_warning_level)} · Danger ${esc(g.water_level_danger_level)}<br>
-      Trend: ${esc(g.water_level_trend||'—')} · +${esc(g.water_level_increment)} m<br>
-      Rain 1h: ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm<br>
-      ${g.nearest_rain_station?`Nearest rain station: <b>${esc(g.nearest_rain_station.station_name)}</b> (${esc(g.nearest_rain_station.distance_km)} km)<br>`:''}
-      ${g.rainfall_hourly?`Observed rain (Open-Meteo): <b>${esc(g.rainfall_hourly.h1)} mm</b> last hour · ${esc(g.rainfall_hourly.h3)} mm / 3h · ${esc(g.rainfall_hourly.h24)} mm / 24h<br>${rainChart(g.rainfall_hourly.series)}`:''}
-      ${g.rainfall_hourly?`<b style="color:#a78bfa">Rain next 6h (model forecast): ${esc(g.rainfall_hourly.f6)} mm</b> · next 24h (model forecast): ${esc(g.rainfall_hourly.f24)} mm<br>`:''}
-      <span style="color:#888;font-size:11px">Updated ${esc(g.water_level_update_datetime)} MYT</span>
-    </div>`,popupOpts());
-  marker.on('popupopen', ()=>showLink(g));
+  const rising = isRisingRisk(g);
+  const letter = rising ? 'R' : ind.charAt(0);
+  const cls = rising ? 'mk-rising' : ('mk-'+ind.toLowerCase());
+  const icon = L.divIcon({className:'mk-wrap', html:`<div class="mk ${cls}"><span>${letter}</span></div>`, iconSize:[28,28], iconAnchor:[14,14]});
+  const margin = marginText(g);
+  const series = g.rainfall_hourly && g.rainfall_hourly.series ? g.rainfall_hourly.series : [];
+  const peak = series.length ? series.reduce((a,b)=>b.mm>a.mm?b:a) : null;
+  const total12 = series.reduce((a,b)=>a+(Number(b.mm)||0),0);
+  const html = `<div>
+      <div class="gpop-title" tabindex="-1">${esc(g.station_name)}</div>
+      <div class="gpop-meta">${esc(g.main_basin||g.sub_basin||'')} · ${esc(g.district)}, ${esc(g.state)}</div>
+      <div class="gpop-status" style="color:${rising?'#a78bfa':IND_COLOR[ind]}">${rising?'Rising risk':esc(ind)} <span class="gpop-big" style="color:#e6eef6">${esc(g.water_level_current)} m</span></div>
+      ${rising?`<div class="gpop-rising">Rising risk — heavy rain (≥11 mm/h or ≥30 mm/3h), river still Normal</div>`:''}
+      ${margin?`<div>${esc(margin)}</div>`:''}
+      <div class="gpop-thr">Normal ${esc(g.water_level_normal_level)} · Alert ${esc(g.water_level_alert_level)} · Warning ${esc(g.water_level_warning_level)} · Danger ${esc(g.water_level_danger_level)} m</div>
+      <div class="gpop-thr">Trend: ${esc(trendText(g))}</div>
+      ${(g.rainfall_latest_1hr!=null||g.rainfall_total_today!=null)?`<div class="gpop-sec"><div class="gpop-sec-h">Rain at nearest station (observed)</div>
+      1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.nearest_rain_station?` · <b>${esc(g.nearest_rain_station.station_name)}</b> (${esc(g.nearest_rain_station.distance_km)} km away)`:''}</div>`:''}
+      ${g.rainfall_hourly?`<div class="gpop-sec"><div class="gpop-sec-h">Rain at gauge (Open-Meteo model)</div>
+      model 1h <b>${esc(g.rainfall_hourly.h1)} mm</b> · 3h ${esc(g.rainfall_hourly.h3)} mm · 24h ${esc(g.rainfall_hourly.h24)} mm${rainChart(series)}
+      ${peak?`<div class="gpop-thr">Last 12h model rain: peak ${esc(peak.mm)} mm/hr at ${esc(String(peak.t||'').slice(11,16))} · total ${esc(fmtNum(total12))} mm</div>`:''}</div>`:`<div class="gpop-sec"><div class="gpop-sec-h">Rain at gauge (Open-Meteo model)</div><div class="gpop-thr">Model rain unavailable for this gauge.</div></div>`}
+      ${g.rainfall_hourly&&g.rainfall_hourly.f6!=null?`<div class="gpop-sec gpop-forecast">Rain next 6h (model forecast): ${esc(g.rainfall_hourly.f6)} mm · next 24h: ${esc(g.rainfall_hourly.f24)} mm</div>`:''}
+      ${(ind!=='NORMAL'||rising)?`<div class="gpop-sec"><b>Next step:</b> follow official JPS/MET warnings and local authority instructions for your area.</div>`:''}
+      <div class="gpop-updated">Updated ${esc(g.water_level_update_datetime)} MYT</div>
+      <div class="gpop-links">Official: <a href="https://publicinfobanjir.water.gov.my" target="_blank" rel="noopener noreferrer">JPS river levels (new tab) ↗</a> · <a href="https://www.met.gov.my" target="_blank" rel="noopener noreferrer">MET warnings (new tab) ↗</a></div>
+    </div>`;
+  const marker = L.marker([g.latitude,g.longitude],{icon:icon, keyboard:false}).bindPopup(html, popupOpts());
+  marker.on('popupopen', ()=>{
+    const sid=String(g.station_id);
+    openGaugeSid = sid;
+    showLink(g);
+    const changed=activeGaugeId!==sid;
+    activeGaugeId=sid;
+    updateHash(changed);
+    resetCountdown();
+    updateAutoChip();
+    const pop = marker.getPopup();
+    const el = pop && pop.getElement();
+    const h = el && el.querySelector('.gpop-title');
+    if(h) h.focus({preventScroll:true});
+  });
+  markerBySid[String(g.station_id)] = marker;
   return marker;
 }
 
 let gauges = [];
 let warnings = [];
+let warningsError = false;
+let windError = false;
+let hourlyFailures = 0;
+let climateReq = 0;
+let windUpdatedAt = null;
+function setLoadProgress(msg){
+  const el=$('loadProgress');
+  if(!el) return;
+  if(msg){ el.hidden=false; el.textContent=msg; }
+  else el.hidden=true;
+}
 let windData = {};
 let lastFetch = 0;
 
@@ -557,9 +835,13 @@ const DEFAULT_PROXY = 'http://127.0.0.1:8899/jps';
 // GitHub Pages cannot reach a visitor's loopback proxy; skip the default 127.0.0.1
 // attempt on hosted HTTPS pages unless the visitor explicitly changes the URL.
 const HOSTED_PAGE = location.protocol==='https:' || location.hostname.endsWith('.github.io');
+function validProxyUrl(v){
+  if(!v) return true;
+  try{ const u=new URL(v); return u.protocol==='http:'||u.protocol==='https:'; }catch(e){ return false; }
+}
 function effectiveProxyUrl(){
   const v = ($('proxyUrl').value||'').trim();
-  if(!v) return '';
+  if(!v || !validProxyUrl(v)) return '';
   if(HOSTED_PAGE && v===DEFAULT_PROXY) return '';
   return v;
 }
@@ -629,7 +911,8 @@ function mapSnapshot(rows){
 }
 async function fetchGauges(){
   const proxyUrl = effectiveProxyUrl();
-  lsSet('proxyUrl', ($('proxyUrl').value||'').trim());
+  const pv = ($('proxyUrl').value||'').trim();
+  lsSet('proxyUrl', validProxyUrl(pv) ? pv : '');
   if(proxyUrl){
     try {
       const r = await fetch(proxyUrl, {cache:'no-store', signal: fetchTimeout(3000)});
@@ -669,8 +952,12 @@ async function fetchWarnings(){
 // Hourly rain per gauge: Open-Meteo hourly precipitation at the gauge's coordinates
 // (model grid point nearest the gauge), batched 50 locations per request. Sets
 // g.rainfall_hourly = {h1, h3, h24, series:[{t,mm} last 12h]}.
-async function fetchHourlyRain(list){
+async function fetchHourlyRain(list, onProgress){
   const withCoords = list.filter(g=>g.latitude!=null && g.longitude!=null);
+  const totalBatches = Math.ceil(withCoords.length/50);
+  let failedBatches = 0, doneBatches = 0;
+  const report = ()=>{ if(onProgress) onProgress(doneBatches, totalBatches); };
+  report();
   for(let i=0;i<withCoords.length;i+=50){
     const batch = withCoords.slice(i,i+50);
     const lats = batch.map(g=>g.latitude.toFixed(4)).join(',');
@@ -698,7 +985,7 @@ async function fetchHourlyRain(list){
           console.warn(`hourly rain batch HTTP ${r.status}, retrying…`);
         }
       }
-      if(!d) continue;
+      if(!d){ failedBatches++; doneBatches++; report(); continue; }
       if(!Array.isArray(d)) d = [d];
       batch.forEach((g,j)=>{
         const h = d[j] && d[j].hourly;
@@ -720,11 +1007,13 @@ async function fetchHourlyRain(list){
           f6: fsum(6), f24: fsum(24),
           series: h.time.slice(start,cut).map((t,k)=>({t:t, mm: Math.round(upto[start+k]*10)/10}))
         };
-        if(g.rainfall_latest_1hr==null) g.rainfall_latest_1hr = g.rainfall_hourly.h1;
+        // Provenance: model h1 stays in rainfall_hourly only — never written into the observed rainfall_latest_1hr field.
       });
-    } catch(e){ console.warn('hourly rain batch failed', e); }
+      doneBatches++; report();
+    } catch(e){ console.warn('hourly rain batch failed', e); failedBatches++; doneBatches++; report(); }
     if(i+50 < withCoords.length) await new Promise(res=>setTimeout(res, 800));
   }
+  return {failedBatches:failedBatches, totalBatches:totalBatches};
 }
 async function fetchWind(loc){
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Asia%2FKuala_Lumpur`;
@@ -734,15 +1023,51 @@ async function fetchWind(loc){
   return d.current || {};
 }
 
-function renderGauges(){
+function gaugeMatchesQuery(g,q){
+  if(!q) return true;
+  return [g.station_name,g.district,g.state,g.main_basin,g.sub_basin].some(v=>(v||'').toLowerCase().includes(q));
+}
+function renderGaugeLayer(){
   gaugeLayer.clearLayers();
-  const counts={NORMAL:0,ALERT:0,WARNING:0,DANGER:0};
+  markerBySid={};
+  const q=(($('gaugeSearch')&&$('gaugeSearch').value)||'').trim().toLowerCase();
+  if(q){
+    // Search touches the map: show matching gauges (including Normal) so residents can see where their town is.
+    gauges.filter(g=>gaugeMatchesQuery(g,q)).forEach(g=>{
+      if(g.latitude!=null && g.longitude!=null) gaugeLayer.addLayer(gaugeMarker(g));
+    });
+    return;
+  }
   gauges.forEach(g=>{
     const ind=indOf(g);
-    counts[ind]++;
-    const showOnMap = ind==='ALERT' || ind==='DANGER' || isRisingRisk(g);
+    const showOnMap = ind==='ALERT' || ind==='WARNING' || ind==='DANGER' || isRisingRisk(g);
     if(showOnMap && g.latitude!=null && g.longitude!=null) gaugeLayer.addLayer(gaugeMarker(g));
   });
+}
+let gaugeLayerTimer=null;
+function scheduleGaugeLayer(){
+  if(gaugeLayerTimer) clearTimeout(gaugeLayerTimer);
+  gaugeLayerTimer=setTimeout(()=>{ gaugeLayerTimer=null; renderGaugeLayer(); },120);
+}
+function syncStatButtons(){
+  document.querySelectorAll('.stat[data-filter]').forEach(b=>b.setAttribute('aria-pressed', String(gaugeFilter===b.dataset.filter)));
+}
+function renderGauges(){
+  const listEl=$('gaugeList'), sideEl=document.querySelector('.side');
+  const prevFocusSid = (document.activeElement && listEl.contains(document.activeElement)) ? (document.activeElement.dataset.sid||null) : null;
+  const prevListScroll=listEl.scrollTop, prevSideScroll=sideEl?sideEl.scrollTop:0;
+  const prevOpenSid=openGaugeSid;
+  dataMode = /historical/i.test(gaugeSource) ? 'historical' : (/\bcached\b/i.test(gaugeSource) ? 'cached' : (gaugeSource.startsWith('Live') ? 'live' : 'stale'));
+  const counts={NORMAL:0,ALERT:0,WARNING:0,DANGER:0};
+  gauges.forEach(g=>counts[indOf(g)]++);
+  let popupDropped=false;
+  if(prevOpenSid){
+    switchingGauge=true;
+    try{ renderGaugeLayer(); } finally { switchingGauge=false; }
+    if(!markerBySid[prevOpenSid]){ popupDropped=true; activeGaugeId=null; openGaugeSid=null; }
+  } else {
+    renderGaugeLayer();
+  }
   $('stNormal').textContent=counts.NORMAL||0;
   $('stAlert').textContent=counts.ALERT||0;
   $('stWarn').textContent=counts.WARNING||0;
@@ -755,54 +1080,151 @@ function renderGauges(){
     .filter(x=>x.iso && Number.isFinite(x.t)).sort((a,b)=>a.t-b.t);
   const latest = dated.length ? dated[dated.length-1].iso : '--';
   $('dataDate').textContent = latest;
-  const live = gaugeSource.startsWith('Live');
-  const sourceKind = /historical/i.test(gaugeSource) ? 'historical' : (/\bcached\b/i.test(gaugeSource) && !live ? 'cached' : 'live');
-  $('tbDate').textContent = `Gauge data (${sourceKind}): `+(latest && latest!=='--'?latest.slice(0,10):'--');
+  const ageT = mytNaive(latest);
+  const ageTxt = Number.isFinite(ageT) ? fmtAge((Date.now()-ageT)/1000) : '';
+  const latestShort = (latest && latest!=='--' && Number.isFinite(ageT)) ? new Date(ageT).toLocaleString('en-GB',{timeZone:'Asia/Kuala_Lumpur',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : latest;
+  const tm=$('tbDateMain'), ta=$('tbDateAge'), td=$('tbDate');
+  if(tm && ta){
+    tm.textContent = (latest && latest!=='--') ? latestShort : 'Data: --';
+    ta.textContent = (latest && latest!=='--' && ageTxt) ? ageTxt : '';
+    ta.hidden = !(latest && latest!=='--' && ageTxt);
+  } else if(td){
+    td.textContent = (latest && latest!=='--') ? (latestShort+(ageTxt?' · '+ageTxt:'')) : 'Data: --';
+  }
+  const badgeMode = (dataMode==='live' && Number.isFinite(ageT) && (Date.now()-ageT)>2*3600000) ? 'stale' : dataMode;
+  if(td){
+    td.className = 'date-badge mode-'+badgeMode+((latest && latest!=='--' && ageTxt)?' has-age':'');
+    td.title = gaugeSource+' · latest reading '+latest+' MYT';
+  }
   $('dataSource').textContent = gaugeSource;
-  updateStatusPill(latest, live);
+  const summary=$('dataSourceSummary');
+  if(summary) summary.textContent = gaugeSource+' · latest reading '+(latest && latest!=='--'?latest+' MYT':'--');
+  const banner=$('dataBanner');
+  if(dataMode==='historical'){
+    banner.hidden=false;
+    banner.innerHTML='<b>Historical readings — not current conditions.</b> This feed stopped updating on 23 Feb 2024. Latest reading shown: '+esc(latest)+' MYT. Follow official JPS/MET warnings.';
+  } else if(dataMode==='cached'){
+    banner.hidden=false;
+    banner.innerHTML='<b>Showing cached readings from an earlier fetch — not necessarily current.</b> Latest reading shown: '+esc(latest)+' MYT. Follow official JPS/MET warnings.';
+  } else {
+    banner.hidden=true;
+  }
+  updateStatusPill(latest, dataMode==='live');
 
   renderGaugeList();
+  listEl.scrollTop=prevListScroll;
+  if(sideEl) sideEl.scrollTop=prevSideScroll;
+  if(prevFocusSid){
+    const fb=listEl.querySelector('[data-sid="'+prevFocusSid.replace(/"/g,'')+'"]');
+    if(fb) fb.focus({preventScroll:true});
+    else {
+      listEl.focus({preventScroll:true});
+      const ann=$('searchAnnouncer');
+      if(ann) ann.textContent='Gauge list refreshed; the previously focused card is no longer shown.';
+    }
+  }
+  if(popupDropped){
+    map.closePopup();
+    if(flyMarker){ map.removeLayer(flyMarker); flyMarker=null; }
+    updateHash(); resetCountdown(); updateAutoChip();
+  }
+  else if(prevOpenSid && markerBySid[prevOpenSid]) markerBySid[prevOpenSid].openPopup();
   openGaugeFromHash();
+  if(lastNear) refreshNearResults();
+  if(pendingLocate && gauges.length){ pendingLocate=false; locateMe(); }
 }
 
+let annTimer=null;
 function renderGaugeList(){
   const q = (($('gaugeSearch').value||'').trim().toLowerCase());
   const order={DANGER:0,WARNING:1,ALERT:2,NORMAL:3};
-  const sorted=[...gauges].sort((a,b)=>(order[indOf(a)]??4)-(order[indOf(b)]??4)|| (b.water_level_current-a.water_level_current));
+  const inFilter = g => !gaugeFilter || indOf(g)===gaugeFilter;
+  const base = gauges.filter(inFilter);
+  const sorted=[...base].sort((a,b)=>(order[indOf(a)]??4)-(order[indOf(b)]??4)|| (b.water_level_current-a.water_level_current));
   const active=sorted.filter(g=>indOf(g)!=='NORMAL').slice(0,60);
-  const matches = g => !q || [g.station_name,g.district,g.state,g.main_basin,g.sub_basin].some(v=>(v||'').toLowerCase().includes(q));
-  const list = q ? gauges.filter(matches).slice(0,60) : (active.length?active:sorted.slice(0,20));
+  const matches = g => gaugeMatchesQuery(g,q);
+  const list = q ? sorted.filter(matches).slice(0,60) : (active.length?active:sorted.slice(0,20));
   const gaugeCard = g=>{
     const rising = isRisingRisk(g);
     const indKey = indOf(g);
     const ind = rising ? 'rising' : indKey.toLowerCase();
-    return `<button type="button" class="gauge ${ind}" data-idx="${gauges.indexOf(g)}" title="Show on map" aria-label="Show ${esc(g.station_name)} on map">
+    const margin = marginText(g);
+    return `<button type="button" class="gauge ${ind}" data-idx="${gauges.indexOf(g)}" data-sid="${esc(g.station_id)}" title="Show on map">
       <span class="lvl" style="color:${rising?'#a78bfa':IND_COLOR[indKey]}">${rising?'RISING RISK':esc(indKey)}</span>
       <span class="name">${esc(g.station_name)}</span>
       <span class="meta">${esc(g.main_basin||g.sub_basin||'')} · ${esc(g.district)}, ${esc(g.state)}<br>
-      Level ${esc(g.water_level_current)} m (danger ${esc(g.water_level_danger_level)}) · trend ${esc(g.water_level_trend||'—')}<br>
-      Rain 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.rainfall_hourly?` · 3h ${esc(g.rainfall_hourly.h3)} · 24h ${esc(g.rainfall_hourly.h24)} mm`:''}${g.nearest_rain_station?`<br>Nearest rain: ${esc(g.nearest_rain_station.station_name)} (${esc(g.nearest_rain_station.distance_km)} km)`:''} · ${esc(g.water_level_update_datetime)} MYT${g.rainfall_hourly&&g.rainfall_hourly.f6!=null?`<br><span style="color:#a78bfa">Rain next 6h (model forecast) ${esc(g.rainfall_hourly.f6)} mm · next 24h ${esc(g.rainfall_hourly.f24)} mm</span>`:''}</span>
+      Level ${esc(g.water_level_current)} m${margin?` · ${esc(margin)}`:''} · trend ${esc(trendText(g))}<br>
+      ${(g.rainfall_latest_1hr!=null||g.rainfall_total_today!=null)?`Rain at nearest station (observed) 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm · `:''}${g.rainfall_hourly?`model at gauge 1h ${esc(g.rainfall_hourly.h1)} · 3h ${esc(g.rainfall_hourly.h3)} · 24h ${esc(g.rainfall_hourly.h24)} mm`:'model rain unavailable'}${g.nearest_rain_station?`<br>Nearest rain station (observed): ${esc(g.nearest_rain_station.station_name)} (${esc(g.nearest_rain_station.distance_km)} km)`:''} · ${esc(g.water_level_update_datetime)} MYT${g.rainfall_hourly&&g.rainfall_hourly.f6!=null?`<br><span style="color:#38bdf8">Rain next 6h (model forecast) ${esc(g.rainfall_hourly.f6)} mm · next 24h ${esc(g.rainfall_hourly.f24)} mm</span>`:''}</span>
     </button>`;
   };
   const h1of = g => Math.max(g.rainfall_hourly?g.rainfall_hourly.h1:-1, g.rainfall_latest_1hr!=null?g.rainfall_latest_1hr:-1);
-  const risingList = q ? [] : gauges.filter(isRisingRisk).sort((a,b)=>h1of(b)-h1of(a));
-  $('gaugeList').innerHTML =
-    (risingList.length ? `<div class="rising-head">⚠ Heavy rain — level still normal (${risingList.length})</div>` + risingList.map(gaugeCard).join('') : '')
-    + list.filter(g=>!isRisingRisk(g)).map(gaugeCard).join('')
-    || `<div class="empty">${q ? 'No gauges match “'+esc(q)+'”' : 'No active flood alerts.'}</div>`;
+  const risingAll = [...base].filter(isRisingRisk).sort((a,b)=>h1of(b)-h1of(a));
+  const risingMatched = q ? risingAll.filter(matches) : risingAll;
+  const risingList = risingMatched.slice(0,20);
+  const matchCount = q ? sorted.filter(matches).length : base.length;
+  const filterMatchCount = base.length;
+  const mainShown = list.filter(g=>!isRisingRisk(g));
+  const shownCount = mainShown.length + risingList.length;
+  const risingHead = risingList.length ? `<div class="rising-head">Rising risk — heavy rain, level still normal (≥11 mm/h or ≥30 mm/3h) (${risingMatched.length})</div>` : '';
+  const risingMore = risingMatched.length>risingList.length ? `<div class="note" style="margin-top:6px">Showing ${risingList.length} of ${risingMatched.length} rising-risk gauges — refine your search to narrow.</div>` : '';
+  const risingHtml = risingHead + risingList.map(gaugeCard).join('') + risingMore;
+  let listHtml = '';
+  if(gaugeFilter) listHtml += `<div class="note" style="margin-bottom:6px">Filter: <b>${esc(gaugeFilter)}</b> <button type="button" class="btn" id="clearFilter" style="margin-left:6px">Clear filter</button></div>`;
+  if(q && matchCount>60) listHtml += `<div class="note" style="margin-bottom:6px">Showing ${shownCount} of ${matchCount} matches — refine your search.</div>`;
+  listHtml += mainShown.map(gaugeCard).join('') + risingHtml;
+  const noMatch = gaugeFilter || q;
+  const emptyMsg = noMatch
+    ? `No gauges match${gaugeFilter?' the '+esc(gaugeFilter)+' filter':''}${q?' “'+esc(q)+'”':''}. ${q?'<button type="button" class="btn" id="clearSearch" style="margin-left:6px">Clear search</button>':''}${gaugeFilter?'<button type="button" class="btn" id="clearFilter" style="margin-left:6px">Clear filter</button>':''}`
+    : 'No active flood alerts.';
+  $('gaugeList').innerHTML = listHtml || `<div class="empty">${emptyMsg}</div>`;
+  applyRoving($('gaugeList'));
+  syncStatButtons();
+  const ann=$('searchAnnouncer');
+  clearTimeout(annTimer);
+  annTimer=setTimeout(()=>{
+    if(!ann) return;
+    ann.textContent = q ? (matchCount+' gauges match “'+q+'”'+(gaugeFilter?' in '+gaugeFilter:'')) : (gaugeFilter ? (filterMatchCount+' '+gaugeFilter+' gauges shown.') : '');
+  },400);
   if($('rainToggle').checked) renderRainStations();
+}
+function applyRoving(container){
+  if(!container) return;
+  container.querySelectorAll('.gauge').forEach((c,i)=>{ c.tabIndex = i===0 ? 0 : -1; });
+}
+function roveKey(e, container){
+  if(!container) return;
+  const cards=[...container.querySelectorAll('.gauge')];
+  const idx=cards.indexOf(document.activeElement);
+  if(idx<0) return;
+  let n=null;
+  if(e.key==='ArrowDown') n=Math.min(cards.length-1, idx+1);
+  else if(e.key==='ArrowUp') n=Math.max(0, idx-1);
+  else if(e.key==='Home') n=0;
+  else if(e.key==='End') n=cards.length-1;
+  if(n==null) return;
+  e.preventDefault();
+  cards.forEach((c,i)=>{ c.tabIndex = i===n ? 0 : -1; });
+  cards[n].focus();
 }
 
 function renderWarnings(){
-  if(!warnings.length){$('warnList').innerHTML='<div class="empty">No active MET warnings.</div>';return}
-  $('warnList').innerHTML = warnings.map(w=>{
-    const title = w.warning_issue&&w.warning_issue.title_en ? w.warning_issue.title_en : (w.heading_en||'Weather Warning');
+  const errNote = warningsError ? `<div class="note" style="margin-bottom:6px">Latest warnings fetch failed${warnings.length?' — showing last known warnings':''}. <button type="button" class="btn" data-retry="warnings">Retry</button></div>` : '';
+  if(!warnings.length){
+    $('warnList').innerHTML = warningsError
+      ? errNote + '<div class="empty">Warnings unavailable right now.</div>'
+      : '<div class="empty">No active MET warnings.</div>';
+    return;
+  }
+  $('warnList').innerHTML = errNote + warnings.map(w=>{
+    const title = (w.warning_issue&&w.warning_issue.title_en) ? w.warning_issue.title_en : (w.warning_issue&&w.warning_issue.title_ms) ? w.warning_issue.title_ms : (w.heading_en||w.heading_ms||'Weather Warning');
     const issued = w.warning_issue&&w.warning_issue.issued ? w.warning_issue.issued : '';
-    const text = (w.text_en||'').slice(0,260);
+    const full = w.text_en||w.text_ms||w.text||'';
+    const text = full.slice(0,260);
     return `<div class="warn">
       <div class="title">${esc(title)}</div>
       <div class="meta">Valid ${esc(w.valid_from)} → ${esc(w.valid_to)}${issued?' · issued '+esc(issued):''}</div>
-      <div class="text">${esc(text)}${text.length>=260?'…':''}</div>
+      <div class="text">${esc(text)}${full.length>260?'…':''}</div>
+      ${full.length>260?`<details><summary>Show full warning</summary><div class="text">${esc(full)}</div></details>`:''}
     </div>`;
   }).join('');
 }
@@ -910,8 +1332,8 @@ function arusTideSpark(tide){
   return `<div class="arus-tide">
     <div class="arus-mini-head"><span>Tide (m MSL)</span><span><b>${esc(fmtNum(last,2))} m</b> latest · range ${esc(fmtNum(min,2))}–${esc(fmtNum(max,2))} m</span></div>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Tide series, range '+fmtNum(min,2)+' to '+fmtNum(max,2)+' metres mean sea level.')}">
-      <polyline points="${pts}" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="${x(n-1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="2.5" fill="#a78bfa"/>
+      <polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${x(n-1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="2.5" fill="#38bdf8"/>
     </svg>
   </div>`;
 }
@@ -984,9 +1406,11 @@ function windArrow(deg){ // deg = direction wind comes FROM; arrow points where 
 }
 function renderWind(){
   const grid=$('windGrid');
+  const wu=$('windUpdated');
+  if(wu) wu.textContent = windUpdatedAt ? fmtHM(new Date(windUpdatedAt)) : (Object.keys(windData).length?'cached':'--');
   grid.innerHTML = WIND_LOCS.map(loc=>{
     const w=windData[loc.name];
-    if(!w){return `<div class="wind"><div class="arrow">…</div><div class="info"><div class="loc">${loc.name}</div><div class="row">no data</div></div></div>`;}
+    if(!w){return `<div class="wind"><div class="arrow">…</div><div class="info"><div class="loc">${loc.name}</div><div class="row">${windError?'weather unavailable':'loading…'}</div></div></div>`;}
     const dir = w.wind_direction_10m!=null?Math.round(w.wind_direction_10m):0;
     const spd = w.wind_speed_10m!=null?w.wind_speed_10m.toFixed(1):'--';
     const gust = w.wind_gusts_10m!=null?w.wind_gusts_10m.toFixed(1):'--';
@@ -1001,7 +1425,7 @@ function renderWind(){
         <div class="row"><b>Rain</b> ${prec} mm · <b>Temp</b> ${temp}°C</div>
       </div>
     </div>`;
-  }).join('');
+  }).join('') + (windError && WIND_LOCS.every(l=>!windData[l.name]) ? `<div class="note" style="grid-column:1/-1">Weather for these cities is unavailable right now. <button type="button" class="btn" data-retry="wind">Retry</button></div>` : '');
 }
 
 // Rain stations: the nearest-station match attached to each gauge, deduped by name+coords.
@@ -1025,16 +1449,21 @@ function renderRainStations(){
   });
   seen.forEach(({r,gauge})=>{
     const m = L.circleMarker([r.latitude, r.longitude], {radius:4, fillColor:rainColor(gauge.rainfall_total_today), color:'#070b10', weight:1, fillOpacity:.95, opacity:1});
-    m.bindPopup(`<div style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.4">
-      <b style="color:#0284c7">🌧 ${esc(r.station_name)}</b><br>
-      <span style="color:#555">${esc(r.district||'')} rainfall station</span><br>
-      Rain today: ${rv(gauge.rainfall_total_today)} mm${gauge.rainfall_latest_1hr!=null?` · last hour ${esc(gauge.rainfall_latest_1hr)} mm`:''}<br>
-      Matched gauge: <b>${esc(gauge.station_name)}</b> (${esc(r.distance_km)} km)<br>
-      <span style="color:#0284c7;font-size:11px">Click the marker to fly to its gauge</span><br>
-      <span style="color:#888;font-size:11px">Rain updated ${esc(gauge.rainfall_updated||'—')}</span>
+    m.bindPopup(`<div>
+      <div class="gpop-title">${esc(r.station_name)}</div>
+      <div class="gpop-meta">${esc(r.district||'')} rainfall station</div>
+      <div class="gpop-sec"><div class="gpop-sec-h">Observed at this station</div>
+      Rain today: ${rv(gauge.rainfall_total_today)} mm${gauge.rainfall_latest_1hr!=null?` · last hour ${esc(gauge.rainfall_latest_1hr)} mm`:''}</div>
+      <div class="gpop-sec">Matched gauge: <b>${esc(gauge.station_name)}</b> (${esc(r.distance_km)} km away)</div>
+      <div class="gpop-sec"><button type="button" class="btn" data-show-gauge="${esc(gauge.station_id)}">Show matched gauge</button></div>
+      <div class="gpop-updated">Rain updated ${esc(gauge.rainfall_updated||'—')}</div>
     </div>`, popupOpts());
-    m.on('click', ()=>flyToGauge(gauge));
-    m.on('popupopen', ()=>showLink(gauge));
+    m.on('popupopen', e=>{
+      showLink(gauge);
+      const el=e.popup && e.popup.getElement();
+      const btn=el && el.querySelector('[data-show-gauge]');
+      if(btn) btn.addEventListener('click',()=>flyToGauge(gauge));
+    });
     rainLayer.addLayer(m);
   });
 }
@@ -1043,6 +1472,9 @@ function toggleRainStations(){
   lsSet('rainToggle', on);
   if(on){ renderRainStations(); rainLayer.addTo(map); }
   else map.removeLayer(rainLayer);
+  const lr=$('legendRain'), ls=$('legendRainScale');
+  if(lr) lr.classList.toggle('on', on);
+  if(ls) ls.classList.toggle('on', on);
 }
 
 let climateData = null;
@@ -1073,11 +1505,11 @@ function renderClimate(data){
     const lat=Number(coords[1]), lon=Number(coords[0]);
     if(!Number.isFinite(lat) || !Number.isFinite(lon)) return;
     const marker = L.circleMarker([lat,lon],{radius:4,fillColor:'#f97316',color:'#070b10',weight:1,fillOpacity:.8,opacity:1});
-    marker.bindPopup(`<div style="font-family:system-ui,sans-serif;font-size:13px;line-height:1.4">
-      <b>${esc(p.original_location||'')}</b><br>
-      <span style="color:#555">${esc(p.district||'')} · ${esc(p.category||'')}</span><br>
-      Confidence: ${esc(p.geocode_confidence||'--')}<br>
-      <span style="color:#888;font-size:11px">${esc(p.geocode_notes||'')}</span>
+    marker.bindPopup(`<div>
+      <div class="gpop-title">${esc(p.original_location||'')}</div>
+      <div class="gpop-meta">${esc(p.district||'')} · ${esc(p.category||'')}</div>
+      <div class="gpop-sec">Confidence: ${esc(p.geocode_confidence||'--')}</div>
+      <div class="gpop-updated">${esc(p.geocode_notes||'')}</div>
     </div>`,popupOpts());
     climateLayer.addLayer(marker);
   });
@@ -1085,11 +1517,27 @@ function renderClimate(data){
 async function toggleClimate(){
   const on = $('climateToggle').checked;
   lsSet('climateToggle', on);
+  const lc=$('legendClimate');
+  if(lc) lc.classList.toggle('on', on);
+  const token=++climateReq;
   if(on){
     if(!climateData){
-      try { climateData = await fetchClimate(); }
-      catch(e){ console.warn(e); $('climateToggle').checked=false; lsSet('climateToggle',false); toast('Climate layer unavailable'); return; }
+      toast('Loading flood-prone layer…');
+      try {
+        const d = await fetchClimate();
+        if(token!==climateReq || !$('climateToggle').checked) return;
+        climateData=d;
+      } catch(e){
+        console.warn(e);
+        if(token===climateReq){
+          $('climateToggle').checked=false; lsSet('climateToggle',false);
+          if(lc) lc.classList.remove('on');
+          toast('Climate layer unavailable');
+        }
+        return;
+      }
     }
+    if(token!==climateReq || !$('climateToggle').checked) return;
     renderClimate(climateData);
     climateLayer.addTo(map);
   } else {
@@ -1097,16 +1545,57 @@ async function toggleClimate(){
   }
 }
 let refreshing=false;
+async function retryWarnings(){
+  $('warnList').innerHTML='<div class="empty"><span class="spinner"></span>Loading warnings…</div>';
+  try{ const d=await fetchWarnings(); warnings=d; lsSet('warnings',{t:Date.now(),d}); warningsError=false; renderWarnings(); toast('Warnings updated'); }
+  catch(e){ console.warn(e); warningsError=true; renderWarnings(); }
+}
+async function retryWind(){
+  $('windGrid').innerHTML='<div class="empty" style="grid-column:1/-1"><span class="spinner"></span>Loading weather…</div>';
+  const res=await Promise.allSettled(WIND_LOCS.map(loc=>fetchWind(loc).then(d=>{windData[loc.name]=d;})));
+  windError = res.every(r=>r.status==='rejected');
+  if(!windError) windUpdatedAt=Date.now();
+  lsSet('wind',{t:Date.now(),d:windData});
+  renderWind();
+  toast(windError ? 'Weather still unavailable' : 'Weather updated');
+}
 async function refreshAll(){
   if(refreshing){ resetCountdown(); return; } // countdown already cleared its timer; restart it so auto-refresh can't silently die
   refreshing=true;
+  windError=false;
   $('refreshBtn').disabled=true;
   $('statusLine').innerHTML='<span class="spinner"></span>Refreshing…';
+  const fail=[];
+  let gaugesFromCache=false;
+  let windFailures=0;
   const tasks = [
-    fetchGauges().then(async d=>{gauges=d.map(normalizeGauge);renderGauges();await fetchHourlyRain(gauges);lsSet('gauges',{t:Date.now(),d:gauges,source:gaugeSource});renderGauges();}).catch(e=>{console.warn(e);const c=lsGet('gauges');if(c && Array.isArray(c.d) && c.d.length){gauges=c.d;gaugeSource=(typeof c.source==='string'&&c.source)?c.source:'Cached gauge snapshot';renderGauges();toast('Gauge fetch failed — showing cached');}else {$('gaugeList').innerHTML='<div class="empty">Gauge fetch failed: '+esc(String(e).slice(0,120))+'</div>';}}),
-    fetchWarnings().then(d=>{warnings=d;lsSet('warnings',{t:Date.now(),d});renderWarnings();}).catch(e=>{console.warn(e);const c=lsGet('warnings');if(c){warnings=c.d;renderWarnings();}}),
+    fetchGauges().then(async d=>{
+      const firstLoad=!gauges.length;
+      gauges=d.map(normalizeGauge);
+      if(firstLoad) renderGauges();
+      setLoadProgress('Gauges loaded — loading model rain… rising-risk flags may update when it arrives.');
+      const hs=await fetchHourlyRain(gauges,(done,total)=>setLoadProgress('Loading model rain — batch '+done+' of '+total+'… rising-risk flags may update when it arrives.'));
+      hourlyFailures = hs ? hs.failedBatches : 0;
+      if(hourlyFailures>0) fail.push('model rain');
+      lsSet('gauges',{t:Date.now(),d:gauges,source:gaugeSource});
+      renderGauges();
+    }).catch(e=>{
+      console.warn(e); fail.push('gauges');
+      const c=lsGet('gauges');
+      if(c && Array.isArray(c.d) && c.d.length){
+        gauges=c.d;
+        gaugeSource='Cached gauge snapshot ('+((typeof c.source==='string'&&c.source)?c.source:'earlier fetch')+')';
+        gaugesFromCache=true;
+        renderGauges();
+      } else {
+        setPillFailed('Gauge fetch failed: '+String(e).slice(0,120));
+        $('gaugeList').innerHTML='<div class="empty">Gauge fetch failed: '+esc(String(e).slice(0,120))+'<br><button type="button" class="btn" data-retry="gauges" style="margin-top:6px">Retry</button></div>';
+      }
+    }),
+    fetchWarnings().then(d=>{warnings=d;lsSet('warnings',{t:Date.now(),d});warningsError=false;renderWarnings();}).catch(e=>{console.warn(e);fail.push('warnings');warningsError=true;const c=lsGet('warnings');if(c && Array.isArray(c.d)){warnings=c.d;}renderWarnings();}),
     fetchArus().then(view=>{arusData=view;lsSet('arus',{t:Date.now(),d:view});renderArus(view,false);}).catch(e=>{
       console.warn('ARUS context unavailable', e);
+      fail.push('ARUS');
       if(arusData) renderArus(arusData,true);
       else {
         const c=lsGet('arus');
@@ -1116,45 +1605,167 @@ async function refreshAll(){
     }),
   ];
   WIND_LOCS.forEach(loc=>{
-    tasks.push(fetchWind(loc).then(d=>{windData[loc.name]=d;}).catch(e=>console.warn(e,loc.name)));
+    tasks.push(fetchWind(loc).then(d=>{windData[loc.name]=d;}).catch(e=>{console.warn(e,loc.name);windFailures++;}));
   });
   await Promise.allSettled(tasks);
+  windError = windFailures>=WIND_LOCS.length;
+  if(windFailures>0 && !fail.includes('weather')) fail.push('weather');
+  if(windFailures<WIND_LOCS.length) windUpdatedAt=Date.now();
   renderWind();
   lastFetch=Date.now();
   lsSet('wind',{t:Date.now(),d:windData});
   refreshing=false;
   $('refreshBtn').disabled=false;
-  $('statusLine').textContent=`Last update ${fmtTime(new Date(lastFetch))} MYT · ${gauges.length} gauges · ${warnings.length} warnings · ${Object.keys(windData).length} wind stations`;
-  toast('Updated '+fmtTime(new Date(lastFetch))+' MYT');
+  const tstr=fmtTime(new Date(lastFetch));
+  $('statusLine').textContent =
+    'Gauges '+tstr+' MYT'+(gaugesFromCache?' (cached)':'')+(fail.includes('gauges')&&!gauges.length?' FAILED':'')+
+    (fail.includes('warnings')?' · Warnings failed':(' · '+warnings.length+' warnings'))+
+    (fail.includes('model rain')?' · Model rain failed':'')+
+    (fail.includes('ARUS')?' · ARUS failed':'')+
+    (windError?' · Weather failed':(windFailures?' · Weather partial':(' · '+Object.keys(windData).length+' wind stations')));
+  setLoadProgress(hourlyFailures>0 ? 'Model rain unavailable for some gauges — observed rain still shown.' : null);
+  toast(fail.length ? ('Partial update — failed: '+fail.join(', ')+' (see status line)') : ('Updated '+tstr+' MYT'));
   resetCountdown();
 }
 
 let countdownTimer=null;
 function msToMMSS(ms){if(ms<=0)return'00:00';const m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
-function resetCountdown(){
-  if(countdownTimer) clearInterval(countdownTimer);
+function updateAutoChip(paused){
+  const chip=$('autoChip'), txt=$('autoChipTxt'); if(!txt) return;
   const iv=parseInt($('interval').value,10);
-  if(!iv){$('countdown').textContent='manual';return}
+  const dot=chip?chip.querySelector('.tb-dot'):null;
+  if(!iv){
+    txt.textContent='Manual refresh';
+    if(dot) dot.className='tb-dot manual';
+    if(chip) chip.title='Auto-refresh is off';
+  } else if(paused || openGaugeSid){
+    txt.textContent='Auto-refresh paused';
+    if(dot) dot.className='tb-dot static';
+    if(chip) chip.title='Paused while a gauge popup is open';
+  } else {
+    txt.textContent='Auto-refresh';
+    if(dot) dot.className='tb-dot';
+    if(chip) chip.title='Next refresh in '+msToMMSS(iv);
+  }
+}
+function setCountdownText(txt){
+  const c=$('countdown'); if(!c) return;
+  const p=$('phoneCountdown');
+  if(txt==='manual' || txt==='paused'){
+    c.textContent = txt==='manual' ? 'Manual' : 'Paused';
+    if(p) p.textContent = txt==='manual' ? 'Manual' : 'Paused';
+  } else {
+    c.textContent=txt;
+    if(p) p.textContent='Next '+txt;
+  }
+}
+function resetCountdown(){
+  if(countdownTimer){ clearInterval(countdownTimer); countdownTimer=null; }
+  const iv=parseInt($('interval').value,10);
+  if(!iv){ setCountdownText('manual'); updateAutoChip(false); return; }
   let remaining=iv;
-  $('countdown').textContent=msToMMSS(remaining);
+  const render=()=>{
+    if(openGaugeSid){ setCountdownText('paused'); updateAutoChip(true); }
+    else { setCountdownText(msToMMSS(remaining)); updateAutoChip(false); }
+  };
+  render();
   countdownTimer=setInterval(()=>{
+    if(openGaugeSid){ setCountdownText('paused'); updateAutoChip(true); return; }
     remaining-=1000;
-    if(remaining<=0){remaining=iv;$('countdown').textContent='00:00';clearInterval(countdownTimer);refreshAll();}
-    else $('countdown').textContent=msToMMSS(remaining);
+    if(remaining<=0){remaining=iv;setCountdownText('00:00');clearInterval(countdownTimer);countdownTimer=null;refreshAll();}
+    else setCountdownText(msToMMSS(remaining));
   },1000);
 }
-$('interval').addEventListener('change',()=>{resetCountdown();toast('Interval updated');});
-$('gaugeSearch').addEventListener('input',()=>renderGaugeList());
+$('interval').addEventListener('change',()=>{lsSet('interval',$('interval').value);resetCountdown();toast('Interval updated');});
+
+function syncSearchInputs(value, source){
+  const gs=$('gaugeSearch'), ms=$('mapSearch');
+  if(source!=='gauge' && gs) gs.value=value;
+  if(source!=='map' && ms) ms.value=value;
+}
+function clearSearch(){
+  syncSearchInputs('','');
+  renderGaugeList();
+  scheduleGaugeLayer();
+}
+function openFirstResult(){
+  const first=$('gaugeList').querySelector('.gauge[data-idx]') || $('nearResults').querySelector('.gauge[data-sid]');
+  if(first) first.click();
+}
+function handleSearchKey(e, input){
+  if(e.key==='Escape'){ e.preventDefault(); clearSearch(); input.focus(); }
+  else if(e.key==='Enter'){ e.preventDefault(); openFirstResult(); }
+}
+const gaugeSearchEl=$('gaugeSearch');
+gaugeSearchEl.addEventListener('input',()=>{
+  syncSearchInputs(gaugeSearchEl.value,'gauge');
+  renderGaugeList();
+  scheduleGaugeLayer();
+});
+gaugeSearchEl.addEventListener('keydown',e=>handleSearchKey(e,gaugeSearchEl));
+const mapSearchEl=$('mapSearch');
+if(mapSearchEl){
+  mapSearchEl.addEventListener('input',()=>{
+    gaugeSearchEl.value=mapSearchEl.value;
+    renderGaugeList();
+    scheduleGaugeLayer();
+  });
+  mapSearchEl.addEventListener('keydown',e=>handleSearchKey(e,mapSearchEl));
+}
+const mapNearBtnEl=$('mapNearBtn');
+if(mapNearBtnEl) mapNearBtnEl.addEventListener('click', locateMe);
+$('gaugeList').addEventListener('keydown',e=>roveKey(e,$('gaugeList')));
+$('nearResults').addEventListener('keydown',e=>roveKey(e,$('nearResults')));
+$('gaugeList').addEventListener('click',e=>{
+  if(e.target.closest('#clearSearch')){ clearSearch(); gaugeSearchEl.focus(); return; }
+  if(e.target.closest('#clearFilter')){ gaugeFilter=null; renderGaugeList(); return; }
+  if(e.target.closest('[data-retry="gauges"]')) refreshAll();
+});
+document.querySelectorAll('.stat[data-filter]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    gaugeFilter = gaugeFilter===b.dataset.filter ? null : b.dataset.filter;
+    renderGaugeList();
+  });
+});
+$('warnList').addEventListener('click',e=>{ if(e.target.closest('[data-retry="warnings"]')) retryWarnings(); });
+$('windGrid').addEventListener('click',e=>{ if(e.target.closest('[data-retry="wind"]')) retryWind(); });
+document.addEventListener('keydown',e=>{
+  if(e.key!=='/' && e.key!=='n' && e.key!=='N') return;
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  if(document.body.classList.contains('settings-open') || openGaugeSid) return;
+  const t=e.target;
+  if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return;
+  if(e.key==='/'){ e.preventDefault(); const s=(window.innerWidth<=900 && $('mapSearch')) ? $('mapSearch') : gaugeSearchEl; s.focus(); s.select(); }
+  else { e.preventDefault(); $('nearBtn').click(); }
+});
 let flyMarker = null;
-function flyToGauge(g){
-  activeGaugeId = g.station_id;
-  updateHash();
+let userMarker = null;
+let userCircle = null;
+function flyToGauge(g, opts){
+  if(!g) return;
+  const fromHash=!!(opts && opts.fromHash);
+  if(openGaugeSid || activeGaugeId!=null){
+    switchingGauge=true;
+    try{ map.closePopup(); } finally { switchingGauge=false; }
+  }
+  const prev=activeGaugeId;
+  activeGaugeId=g.station_id;
+  if(!fromHash) updateHash(prev!==g.station_id);
   if(g.latitude==null || g.longitude==null){ toast('No coordinates for '+g.station_name); return; }
-  map.flyTo([g.latitude,g.longitude], Math.max(map.getZoom(),11), {duration:1.1});
+  const reduce=prefersReducedMotion();
+  if(window.innerWidth<=900){
+    const mw=document.querySelector('.map-wrap');
+    if(mw) mw.scrollIntoView({behavior:reduce?'auto':'smooth', block:'start'});
+  }
+  map.flyTo([g.latitude,g.longitude], Math.max(map.getZoom(),11), {duration:reduce?0:1.1});
   if(flyMarker){ map.removeLayer(flyMarker); flyMarker=null; }
   flyMarker = gaugeMarker(g);
-  flyMarker.addTo(map);
-  setTimeout(()=>{ if(flyMarker) flyMarker.openPopup(); }, 900);
+  const fm=flyMarker;
+  fm.addTo(map);
+  let opened=false;
+  const open=()=>{ if(opened || !fm) return; opened=true; clearTimeout(openTo); map.off('moveend', open); if(map.hasLayer(fm)) fm.openPopup(); };
+  const openTo=setTimeout(open, reduce?0:1500);
+  map.once('moveend', open);
 }
 $('gaugeList').addEventListener('click',e=>{
   const card = e.target.closest('.gauge[data-idx]');
@@ -1172,23 +1783,89 @@ function nearCard(g, km){
   const indKey=indOf(g);
   const ind=rising?'rising':indKey.toLowerCase();
   const dist=(km<10?km.toFixed(1):String(Math.round(km)))+' km';
-  return `<button type="button" class="gauge ${ind}" data-sid="${esc(g.station_id)}" title="Show on map" aria-label="Show ${esc(g.station_name)} on map">
+  const margin=marginText(g);
+  return `<button type="button" class="gauge ${ind}" data-sid="${esc(g.station_id)}" title="Show on map">
     <span class="lvl" style="color:${rising?'#a78bfa':IND_COLOR[indKey]}">${rising?'RISING RISK':esc(indKey)}</span>
     <span class="name">${esc(g.station_name)}</span>
     <span class="meta">${esc(dist)} away · ${esc(g.district)}, ${esc(g.state)}<br>
-    Level ${esc(g.water_level_current)} m · trend ${esc(g.water_level_trend||'—')} · rain 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.rainfall_hourly&&g.rainfall_hourly.f6!=null?`<br>Rain next 6h (model forecast) ${esc(g.rainfall_hourly.f6)} mm`:''}</span>
+    Level ${esc(g.water_level_current)} m${margin?` · ${esc(margin)}`:''} · trend ${esc(trendText(g))} · rain 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.rainfall_hourly&&g.rainfall_hourly.f6!=null?`<br>Rain next 6h (model forecast) ${esc(g.rainfall_hourly.f6)} mm`:''}</span>
   </button>`;
 }
 const NEAR_DENIED='Location denied. Allow location access for this page in your browser, then press Near me again. You can still search for a station by name.';
 let nearSeq=0;
+let nearLocating=false;
+function nearHav(a,b,c,d){ const p=Math.PI/180, x=Math.sin((c-a)*p/2)**2 + Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2; return 6371*2*Math.asin(Math.min(1,Math.sqrt(x))); }
+function renderNearResults(lat,lon,acc,fit){
+  const box=$('nearResults'); if(!box) return;
+  if(!gauges.length){ nearMsg('Gauge data is still loading. Your location will be used once gauges load.'); return; }
+  const prevFocus=(document.activeElement && box.contains(document.activeElement))?(document.activeElement.dataset.sid||null):null;
+  const scored=gauges.filter(g=>g.latitude!=null && g.longitude!=null)
+    .map(g=>({g, km: nearHav(lat,lon,g.latitude,g.longitude)}));
+  const near=[...scored].sort((a,b)=>a.km-b.km).slice(0,5);
+  if(!near.length){ nearMsg('No gauges with coordinates are available.'); return; }
+  const sevOrder={DANGER:0,WARNING:1,ALERT:2,NORMAL:3};
+  const worst=[...scored].sort((a,b)=>((sevOrder[indOf(a.g)]??4)-(sevOrder[indOf(b.g)]??4))||a.km-b.km)[0];
+  const sevCallout = (worst && (sevOrder[indOf(worst.g)]??4)<3)
+    ? `<div class="note" style="margin-bottom:8px"><b>Closest ${esc(indOf(worst.g))} gauge in current data:</b> ${esc(worst.g.station_name)} — ${esc(fmtNum(worst.km))} km ${esc(compassDir(lat,lon,worst.g.latitude,worst.g.longitude))} away · level ${esc(worst.g.water_level_current)} m · ${esc(worst.g.district)}, ${esc(worst.g.state)}</div>`
+    : `<div class="note" style="margin-bottom:8px"><b>No Alert, Warning or Danger gauge in current data.</b>${worst?` Nearest gauge: ${esc(worst.g.station_name)} — ${esc(fmtNum(worst.km))} km ${esc(compassDir(lat,lon,worst.g.latitude,worst.g.longitude))} away (Normal).`:''}</div>`;
+  const accTxt = Number.isFinite(acc) && acc>0 ? fmtNum(acc/1000)+' km' : '';
+  if(fit){
+    if(userMarker){ map.removeLayer(userMarker); userMarker=null; }
+    if(userCircle){ map.removeLayer(userCircle); userCircle=null; }
+    userMarker=L.circleMarker([lat,lon],{radius:8,color:'#38bdf8',weight:2,fillColor:'#38bdf8',fillOpacity:.85}).addTo(map);
+    if(Number.isFinite(acc) && acc>0) userCircle=L.circle([lat,lon],{radius:acc,color:'#38bdf8',weight:1,fillOpacity:.07}).addTo(map);
+    const pts=[[lat,lon], ...near.map(n=>[n.g.latitude,n.g.longitude])];
+    map.fitBounds(L.latLngBounds(pts), {padding:[30,30], maxZoom:12, animate:!prefersReducedMotion()});
+  }
+  box.innerHTML = `<div class="near-head"><span>Nearest gauges${accTxt?' · You ±'+esc(accTxt):''}</span><button type="button" class="btn" id="nearClear">Clear</button></div>`
+    + sevCallout
+    + `<div class="near-list">${near.map(n=>nearCard(n.g,n.km)).join('')}</div>`;
+  applyRoving(box);
+  if(prevFocus){
+    const fb=box.querySelector('[data-sid="'+prevFocus.replace(/"/g,'')+'"]');
+    if(fb){
+      box.querySelectorAll('.gauge').forEach(c=>{ c.tabIndex = c===fb ? 0 : -1; });
+      fb.focus({preventScroll:true});
+    }
+  }
+  const ann=$('searchAnnouncer');
+  if(ann) ann.textContent='Nearest gauges listed. '+near.length+' gauges shown.'+(worst&&((sevOrder[indOf(worst.g)]??4)<3)?' Closest '+indOf(worst.g)+' gauge in current data is '+fmtNum(worst.km)+' kilometres away.':' No Alert, Warning or Danger gauge in current data.');
+  const clearBtn=$('nearClear');
+  if(clearBtn) clearBtn.addEventListener('click',()=>{
+    box.innerHTML='';
+    lastNear=null;
+    if(userMarker){ map.removeLayer(userMarker); userMarker=null; }
+    if(userCircle){ map.removeLayer(userCircle); userCircle=null; }
+    if(ann) ann.textContent='';
+  });
+}
+function refreshNearResults(){
+  if(!lastNear || nearLocating || !gauges.length) return;
+  renderNearResults(lastNear.lat,lastNear.lon,lastNear.acc,false);
+}
 function locateMe(){
   const box=$('nearResults');
   if(!navigator.geolocation){ nearMsg('This browser does not support location. Search for a station by name instead.'); return; }
+  if(!gauges.length){
+    pendingLocate=true;
+    nearMsg('Waiting for gauge data — your location check will start automatically.');
+    return;
+  }
+  pendingLocate=false;
+  nearLocating=true;
+  lastNear=null;
   const seq=++nearSeq;
-  box.innerHTML='<div class="empty"><span class="spinner"></span>Finding your location…</div>';
+  box.innerHTML='<div class="empty"><span class="spinner"></span>Finding your location… <button type="button" class="btn" id="nearCancel">Cancel</button></div>';
   let done=false, watch=0;
-  const finish=fn=>{ if(done || seq!==nearSeq) return; done=true; clearTimeout(watch); fn(); };
+  const finish=fn=>{ if(done || seq!==nearSeq) return; done=true; nearLocating=false; clearTimeout(watch); fn(); };
   const show=msg=>{ if(seq===nearSeq) nearMsg(msg); };
+  const cancelBtn=$('nearCancel');
+  if(cancelBtn) cancelBtn.addEventListener('click',()=>{
+    if(done) return;
+    done=true; nearLocating=false; clearTimeout(watch); nearSeq++;
+    nearMsg('Location check cancelled.');
+    const ann=$('searchAnnouncer'); if(ann) ann.textContent='Location check cancelled.';
+  });
   // Some browsers never call back when location is blocked; stop waiting after 12 s.
   watch=setTimeout(()=>finish(()=>{
     const generic='Could not get your location. Check that location is allowed for this page, then try again, or search for a station by name.';
@@ -1197,19 +1874,10 @@ function locateMe(){
     } else show(generic);
   }), 12000);
   navigator.geolocation.getCurrentPosition(pos=>finish(()=>{
-    const lat=pos.coords.latitude, lon=pos.coords.longitude;
-    if(!gauges.length){ nearMsg('Gauge data is still loading. Try again in a moment.'); return; }
-    const hav=(a,b,c,d)=>{ const p=Math.PI/180, x=Math.sin((c-a)*p/2)**2 + Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2; return 6371*2*Math.asin(Math.min(1,Math.sqrt(x))); };
-    const near=gauges.filter(g=>g.latitude!=null && g.longitude!=null)
-      .map(g=>({g, km: hav(lat,lon,g.latitude,g.longitude)}))
-      .sort((a,b)=>a.km-b.km).slice(0,5);
-    if(!near.length){ nearMsg('No gauges with coordinates are available.'); return; }
-    // Fit the map to your location and the 5 gauges, so the list and the map agree
-    const pts=[[lat,lon], ...near.map(n=>[n.g.latitude,n.g.longitude])];
-    map.fitBounds(L.latLngBounds(pts), {padding:[30,30], maxZoom:12});
-    box.innerHTML = `<div class="near-head"><span>Nearest gauges</span><button type="button" class="btn" id="nearClear">Clear</button></div>`
-      + `<div class="near-list">${near.map(n=>nearCard(n.g,n.km)).join('')}</div>`;
-    $('nearClear').addEventListener('click',()=>{ box.innerHTML=''; });
+    const lat=pos.coords.latitude, lon=pos.coords.longitude, acc=pos.coords.accuracy;
+    if(!gauges.length){ pendingLocate=true; lastNear=null; nearMsg('Location found — waiting for gauge data…'); return; }
+    lastNear={lat,lon,acc};
+    renderNearResults(lat,lon,acc,true);
   }), err=>finish(()=>{
     let msg='Could not get your location. Try again, or search for a station by name.';
     if(err && err.code===1) msg=NEAR_DENIED;
@@ -1226,6 +1894,65 @@ $('nearResults').addEventListener('click', e=>{
   else toast('That gauge is no longer in the data');
 });
 
+// Freshness popover and map reset controls
+$('statusPill').addEventListener('click',e=>{
+  e.stopPropagation();
+  setFreshOpen($('freshPop').hidden);
+});
+$('freshPop').addEventListener('click',e=>{
+  if(e.target.closest('#freshClose')) setFreshOpen(false);
+});
+document.addEventListener('click',e=>{
+  const pop=$('freshPop');
+  if(!pop || pop.hidden) return;
+  if(e.target.closest('#statusPill') || e.target.closest('#freshPop')) return;
+  setFreshOpen(false);
+});
+document.addEventListener('keydown',e=>{
+  const pop=$('freshPop');
+  if(e.key==='Escape' && pop && !pop.hidden){ setFreshOpen(false); }
+});
+const resetViewBtn=$('resetViewBtn');
+if(resetViewBtn) resetViewBtn.addEventListener('click',()=>{
+  pendingGauge=null; activeGaugeId=null; gaugeFilter=null;
+  if(flyMarker){ map.removeLayer(flyMarker); flyMarker=null; }
+  map.closePopup();
+  map.setView([4.2,108.5],6,{animate:!prefersReducedMotion()});
+  syncSearchInputs('','');
+  renderGaugeList();
+  renderGaugeLayer();
+  updateHash();
+  toast('Showing all of Malaysia');
+});
+function applyHashFromLocation(){
+  const h=parseHash();
+  applyingHash=true;
+  try{
+    if(h.lat!=null && h.lon!=null && map && map._loaded){
+      const z=h.z!=null?Math.max(3,Math.min(18,Math.round(h.z))):map.getZoom();
+      map.setView([h.lat,h.lon],z,{animate:false});
+    }
+    if(h.b && ['topo','osm','esri','sat'].includes(h.b) && $('basemap').value!==h.b){
+      $('basemap').value=h.b;
+      setBasemap(h.b);
+    }
+    const rainOn=h.rain==='1';
+    if($('rainToggle').checked!==rainOn){ $('rainToggle').checked=rainOn; toggleRainStations(); }
+    const climateOn=h.climate==='1';
+    if($('climateToggle').checked!==climateOn){ $('climateToggle').checked=climateOn; toggleClimate(); }
+    if(h.g){
+      pendingGauge=h.g;
+      if(gauges.length) openGaugeFromHash();
+    } else {
+      pendingGauge=null;
+      if(activeGaugeId!=null){ activeGaugeId=null; map.closePopup(); }
+    }
+  } finally {
+    applyingHash=false;
+  }
+  if(!h.g || activeGaugeId!=null) updateHash();
+}
+
 // Mobile settings bottom sheet (modal dialog with focus containment)
 const settingsBtn=$('settingsBtn'), settingsPanel=$('settingsPanel');
 const appEl=document.querySelector('.app');
@@ -1238,9 +1965,16 @@ function setSettings(open){
   settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   settingsPanel.setAttribute('aria-modal', open ? 'true' : 'false');
   if(appEl) appEl.inert = open;
-  if(open){ setTimeout(()=>{ if($('settingsClose')) $('settingsClose').focus(); }, 0); }
-  else if(settingsPanel.contains(document.activeElement)) settingsBtn.focus();
+  if(open){
+    setFreshOpen(false);
+    setTimeout(()=>{ if($('settingsClose')) $('settingsClose').focus(); }, 0);
+  }
+  else if(settingsPanel.contains(document.activeElement) && settingsBtn.getClientRects().length) settingsBtn.focus();
 }
+const mq900 = window.matchMedia('(max-width:900px)');
+const onMqChange = ()=>{ if(!mq900.matches && document.body.classList.contains('settings-open')) setSettings(false); };
+if(mq900.addEventListener) mq900.addEventListener('change', onMqChange);
+else if(mq900.addListener) mq900.addListener(onMqChange);
 settingsBtn.addEventListener('click',()=>setSettings(!document.body.classList.contains('settings-open')));
 $('settingsClose').addEventListener('click',()=>setSettings(false));
 $('settingsBackdrop').addEventListener('click',()=>setSettings(false));
@@ -1259,24 +1993,58 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-setInterval(()=>{$('tbClock').textContent=fmtTime(new Date())+' MYT'},1000);
+function updateClock(){ $('tbClock').textContent=fmtHM(new Date()); }
+updateClock();
+setInterval(updateClock,30000);
 
 // load cached (validate shapes so corrupt/old cache can't stop startup)
 const cg=lsGet('gauges');
 if(cg && Array.isArray(cg.d) && cg.d.length){
   gauges=cg.d;
-  gaugeSource=(typeof cg.source==='string'&&cg.source)?cg.source:'Cached gauge snapshot';
+  gaugeSource='Cached gauge snapshot ('+((typeof cg.source==='string'&&cg.source)?cg.source:'earlier fetch')+')';
   try{ renderGauges(); }catch(e){ console.warn('cached gauges invalid', e); gauges=[]; }
 }
 const cw=lsGet('warnings');
 if(cw && Array.isArray(cw.d)){ warnings=cw.d; renderWarnings(); }
 const cwind=lsGet('wind');
-if(cwind && cwind.d && typeof cwind.d==='object'){ windData=cwind.d; renderWind(); }
+if(cwind && cwind.d && typeof cwind.d==='object'){
+  windData=cwind.d;
+  windUpdatedAt=Number.isFinite(Number(cwind.t))?Number(cwind.t):null;
+  renderWind();
+}
 const carus=lsGet('arus');
 if(carus && carus.d && typeof carus.d==='object' && Array.isArray(carus.d.ensemble) && Array.isArray(carus.d.tide) && Array.isArray(carus.d.warnings)){
   arusData=carus.d; renderArus(carus.d,true);
 }
-const pu = lsGet('proxyUrl'); if(pu) $('proxyUrl').value = pu;
+const savedInterval=lsGet('interval');
+if(savedInterval!=null && ['900000','1800000','3600000','7200000','0'].includes(String(savedInterval))) $('interval').value=String(savedInterval);
+function proxyError(msg){
+  const inp=$('proxyUrl'), err=$('proxyError');
+  if(inp){ inp.classList.toggle('invalid', !!msg); inp.setAttribute('aria-invalid', msg?'true':'false'); }
+  if(err){ err.hidden=!msg; err.textContent=msg||''; }
+}
+const pu = lsGet('proxyUrl'); if(pu && validProxyUrl(pu)) $('proxyUrl').value = pu;
+$('proxyUrl').addEventListener('change',()=>{
+  const v=($('proxyUrl').value||'').trim();
+  if(v && !validProxyUrl(v)){
+    proxyError('Use a valid http:// or https:// address, or leave blank for the default. Changes were not saved.');
+    lsSet('proxyUrl','');
+    toast('Proxy address looks invalid — it will not be saved or used');
+  } else {
+    proxyError('');
+    lsSet('proxyUrl', v);
+  }
+});
+$('proxyUrl').addEventListener('input',()=>{
+  const v=($('proxyUrl').value||'').trim();
+  if(!v || validProxyUrl(v)) proxyError('');
+});
+$('proxyReset').addEventListener('click',()=>{
+  $('proxyUrl').value=DEFAULT_PROXY;
+  proxyError('');
+  lsSet('proxyUrl', DEFAULT_PROXY);
+  toast('Proxy reset to default');
+});
 $('climateToggle').checked = H0.climate!=null ? H0.climate==='1' : !!lsGet('climateToggle');
 $('climateToggle').addEventListener('change', ()=>{toggleClimate();updateHash();});
 if($('climateToggle').checked) toggleClimate();
@@ -1285,8 +2053,10 @@ $('rainToggle').addEventListener('change', ()=>{toggleRainStations();updateHash(
 if($('rainToggle').checked) toggleRainStations();
 $('refreshBtn').addEventListener('click',refreshAll);
 $('shareBtn').addEventListener('click',shareLink);
-map.on('moveend',updateHash);
-map.on('zoomend',updateHash);
+map.on('moveend',()=>updateHash());
+map.on('zoomend',()=>updateHash());
+window.addEventListener('popstate',applyHashFromLocation);
+window.addEventListener('hashchange',applyHashFromLocation);
 refreshAll();
 resetCountdown();
 </script>
