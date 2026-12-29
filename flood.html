@@ -74,6 +74,7 @@ input,select,button,.gauge,.legend-item,.check-label{touch-action:manipulation}
 .mk-danger{background:#f87171;color:#2b0606;border-radius:6px;transform:rotate(45deg);outline:2px solid rgba(248,113,113,.55)}
 .mk-danger span{transform:rotate(-45deg)}
 .mk-rising{background:#241a33;color:#c4b5fd;border:2px dashed #a78bfa}
+.mk-unknown{background:#334155;color:#cbd5e1;outline:2px solid rgba(148,163,184,.5)}
 .leaflet-popup-content-wrapper{background:#0e151d;color:#e6eef6;border:1px solid #2a3d4f;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .leaflet-popup-tip{background:#0e151d;border:1px solid #2a3d4f}
 .leaflet-popup-content{margin:12px 14px;font:400 13px/1.5 'Segoe UI',system-ui,sans-serif;max-height:min(54vh,440px);overflow-y:auto}
@@ -115,6 +116,7 @@ input,select,button,.gauge,.legend-item,.check-label{touch-action:manipulation}
 .legend-rain-scale.on{display:inline-flex}
 .legend-rain-scale .legend-dot{width:8px;height:8px}
 .map-reset{position:absolute;top:10px;right:10px;z-index:1100}
+.map-unlock,.map-lock{display:none}
 .card details>summary{cursor:pointer;font:600 .62rem var(--mono);letter-spacing:.3px;color:var(--cool);padding:2px 0}
 .card details>summary:hover{color:var(--txt)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:7px 12px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--dim);font:600 .66rem var(--mono);letter-spacing:.3px;transition:.2s}
@@ -176,7 +178,7 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 .near-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px;font:700 .66rem var(--mono);letter-spacing:.4px;text-transform:uppercase;color:var(--cool)}
 .near-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .gauge{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim2);border-radius:8px;padding:8px;font-size:.75rem;line-height:1.35}
-.gauge.normal{border-left-color:#22c55e}.gauge.alert{border-left-color:#fbbf24}.gauge.warning{border-left-color:#fb923c}.gauge.danger{border-left-color:#f87171}.gauge.rising{border-left-color:#a78bfa;background:linear-gradient(160deg,#1b2434,#241a33)}
+.gauge.normal{border-left-color:#22c55e}.gauge.alert{border-left-color:#fbbf24}.gauge.warning{border-left-color:#fb923c}.gauge.danger{border-left-color:#f87171}.gauge.rising{border-left-color:#a78bfa;background:linear-gradient(160deg,#1b2434,#241a33)}.gauge.unknown{border-left-color:#94a3b8}
 .rising-head{font:700 .75rem var(--mono);letter-spacing:.4px;color:var(--violet);padding:2px 2px 0;text-transform:uppercase}
 .gauge .name{display:block;font-weight:700;font-size:.8rem;margin-bottom:2px;overflow-wrap:anywhere}
 .gauge[data-idx]{cursor:pointer}
@@ -232,7 +234,6 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 .leaflet-container a.leaflet-popup-close-button{width:32px;height:32px;font-size:22px;line-height:30px;padding:0}
 
 @media(max-width:900px){
-  .topbar{backdrop-filter:none;background:var(--bg)}
   .topbar-inner{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:8px;flex-wrap:wrap}
   .brand{flex:1 1 auto}
   .brand-txt b,.brand-title{font-size:.82rem}
@@ -259,11 +260,19 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
   body.settings-open .rain-scale{flex-wrap:wrap;justify-content:flex-end}
   .btn,select.interval{min-height:44px;padding:9px 14px;font-size:.8rem}
   #gaugeSearch,#proxyUrl{font-size:16px;min-height:44px}
-  .app{grid-template-columns:1fr;grid-template-rows:minmax(180px,42vh) minmax(0,1fr);grid-template-rows:minmax(180px,42dvh) minmax(0,1fr);height:auto;flex:1 1 auto;min-height:0}
+  html{height:auto;overflow-x:hidden}
+  body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+  .topbar{position:static;backdrop-filter:none;background:var(--bg)}
+  .map-unlock{display:flex;position:absolute;inset:0;z-index:900;align-items:flex-end;justify-content:center;padding:0 12px 96px;background:transparent;border:none;color:var(--txt);font:600 .72rem var(--mono);letter-spacing:.3px;touch-action:auto}
+  .map-unlock span{background:rgba(7,11,16,.82);border:1px solid var(--line2);border-radius:99px;padding:8px 14px}
+  .map-wrap.map-active .map-unlock{display:none}
+  .map-wrap.map-active .map-lock{display:inline-flex;position:absolute;top:8px;left:62px;z-index:1100;align-items:center;gap:4px;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:99px;background:rgba(7,11,16,.9);color:var(--txt);font:600 .72rem var(--mono);letter-spacing:.3px;touch-action:manipulation}
+  .app{grid-template-columns:1fr;grid-template-rows:minmax(220px,42vh) auto;grid-template-rows:minmax(220px,42dvh) auto;height:auto;flex:1 0 auto;min-height:0;overflow:visible}
   .leaflet-container .leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:42px!important;font-size:22px!important}
   .leaflet-container a.leaflet-popup-close-button{width:44px!important;height:44px!important;line-height:40px!important;font-size:28px!important;padding:0!important}
   .arus-mini-head{flex-wrap:wrap}
-  .side{max-height:none;min-height:0;overflow-y:auto;border-left:none;border-top:1px solid var(--line);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .side{max-height:none;min-height:0;overflow:visible;border-left:none;border-top:1px solid var(--line);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .local-card{position:static}
   .gauge-list,.warn-list{max-height:none;overflow:visible}
   .near-list{max-height:none;overflow:visible}
   .card{padding:12px}
@@ -308,9 +317,7 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
   .tb-stats{margin-left:auto}
 }
 @media(max-width:900px) and (max-height:520px) and (orientation:landscape){
-  body{height:auto;min-height:100vh;min-height:100dvh;overflow:auto}
-  .app{flex:none;height:auto;overflow:visible;grid-template-rows:45vh minmax(320px,auto);grid-template-rows:45dvh minmax(320px,auto)}
-  .side{overflow:visible}
+  .app{grid-template-rows:45vh minmax(320px,auto);grid-template-rows:45dvh minmax(320px,auto)}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -413,6 +420,8 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 
 <main class="app">
   <div class="map-wrap"><div id="map" role="region" aria-label="Malaysia flood map"></div>
+    <button type="button" class="map-unlock" id="mapUnlock" aria-label="Use the map: drag to pan, pinch to zoom. Swipe outside this button to scroll the page."><span>Tap map to move it · swipe to scroll page</span></button>
+    <button type="button" class="map-lock" id="mapLock" aria-label="Lock the map again so swipes scroll the page">↕ Scroll page</button>
     <div class="note" id="mapFail" hidden><b>Map library failed to load.</b> Lists, search and near-me still work below — or <button type="button" class="btn" onclick="location.reload()">reload the page</button>.</div>
     <div class="map-local-bar">
       <input id="mapSearch" type="search" placeholder="Search town or station…" aria-label="Search gauges">
@@ -624,11 +633,12 @@ function openGaugeFromHash(){
   if(g) flyToGauge(g,{fromHash:true});
 }
 
-const IND_COLOR = {NORMAL:'#22c55e',ALERT:'#fbbf24',WARNING:'#fb923c',DANGER:'#f87171'};
+const IND_COLOR = {NORMAL:'#22c55e',ALERT:'#fbbf24',WARNING:'#fb923c',DANGER:'#f87171',UNKNOWN:'#94a3b8'};
 // Never trust an indicator string in HTML/CSS contexts (historical feed, cached data).
 function indOf(g){
-  const v=String((g&&g.water_level_indicator)||'NORMAL').toUpperCase();
-  return Object.prototype.hasOwnProperty.call(IND_COLOR,v) ? v : 'NORMAL';
+  if(g && g.reading_stale) return 'UNKNOWN';
+  const v=String((g&&g.water_level_indicator)||'').toUpperCase();
+  return (Object.prototype.hasOwnProperty.call(IND_COLOR,v) && v!=='UNKNOWN') ? v : 'UNKNOWN';
 }
 const WIND_LOCS = [
   {name:'Kuala Lumpur',lat:3.14,lon:101.69},
@@ -661,6 +671,27 @@ if(!hasLeaflet){
 const map = L.map('map',{zoomControl:true});
 if(H0.lat!=null){ map.setView([H0.lat,H0.lon], H0.z!=null?Math.max(3,Math.min(18,Math.round(H0.z))):10); }
 else map.setView([4.2,108.5],6);
+// On narrow screens the page scrolls first: the map takes touches only after a tap.
+const narrowMap = window.matchMedia('(max-width:900px)');
+function syncMapScrollMode(){
+  if(narrowMap.matches) map.scrollWheelZoom.disable();
+  else map.scrollWheelZoom.enable();
+}
+syncMapScrollMode();
+if(narrowMap.addEventListener) narrowMap.addEventListener('change', syncMapScrollMode);
+else if(narrowMap.addListener) narrowMap.addListener(syncMapScrollMode);
+const mapWrap = document.querySelector('.map-wrap');
+const mapUnlock = $('mapUnlock');
+const mapLock = $('mapLock');
+function lockMap(){ if(mapWrap) mapWrap.classList.remove('map-active'); }
+if(mapUnlock) mapUnlock.addEventListener('click',()=>{
+  if(mapWrap) mapWrap.classList.add('map-active');
+});
+if(mapLock) mapLock.addEventListener('click', lockMap);
+// Touching the rest of the page locks the map again, so swipes over it scroll the page.
+document.addEventListener('pointerdown', e=>{
+  if(mapWrap && mapWrap.classList.contains('map-active') && !mapWrap.contains(e.target)) lockMap();
+});
 let baseLayer = null;
 function watchTiles(layer, label){
   let errs=0;
@@ -732,7 +763,7 @@ map.on('popupclose', ()=>{
 // or >=30 mm / 3h, using hourly model rain or observed 1h rain).
 function isRisingRisk(g){
   if(dataMode==='historical' || dataMode==='cached') return false;
-  if((g.water_level_indicator||'NORMAL')!=='NORMAL') return false;
+  if(indOf(g)!=='NORMAL') return false;
   // take the higher of observed 1h rain and model hourly rain — either source can flag it
   const h1 = Math.max(g.rainfall_hourly ? g.rainfall_hourly.h1 : -1, g.rainfall_latest_1hr!=null ? g.rainfall_latest_1hr : -1);
   const h3 = Math.max(g.rainfall_hourly ? g.rainfall_hourly.h3 : -1, g.rainfall_obs_3h!=null ? g.rainfall_obs_3h : -1);
@@ -770,7 +801,7 @@ function rainChart(series){
 function gaugeMarker(g){
   const ind = indOf(g);
   const rising = isRisingRisk(g);
-  const letter = rising ? 'R' : ind.charAt(0);
+  const letter = rising ? 'R' : (g.reading_stale ? 'S' : ind.charAt(0));
   const cls = rising ? 'mk-rising' : ('mk-'+ind.toLowerCase());
   const icon = L.divIcon({className:'mk-wrap', html:`<div class="mk ${cls}"><span>${letter}</span></div>`, iconSize:[28,28], iconAnchor:[14,14]});
   const margin = marginText(g);
@@ -781,6 +812,7 @@ function gaugeMarker(g){
       <div class="gpop-title" tabindex="-1">${esc(g.station_name)}</div>
       <div class="gpop-meta">${esc(g.main_basin||g.sub_basin||'')} · ${esc(g.district)}, ${esc(g.state)}</div>
       <div class="gpop-status" style="color:${rising?'#a78bfa':IND_COLOR[ind]}">${rising?'Rising risk':esc(ind)} <span class="gpop-big" style="color:#e6eef6">${esc(g.water_level_current)} m</span></div>
+      ${g.reading_stale?'<div style="color:#fbbf24;font-size:.72rem">Reading is older than 24 h — not current conditions.</div>':''}
       ${rising?`<div class="gpop-rising">Rising risk — heavy rain (≥11 mm/h or ≥30 mm/3h), river still Normal</div>`:''}
       ${margin?`<div>${esc(margin)}</div>`:''}
       <div class="gpop-thr">Normal ${esc(g.water_level_normal_level)} · Alert ${esc(g.water_level_alert_level)} · Warning ${esc(g.water_level_warning_level)} · Danger ${esc(g.water_level_danger_level)} m</div>
@@ -845,6 +877,18 @@ function effectiveProxyUrl(){
   if(HOSTED_PAGE && v===DEFAULT_PROXY) return '';
   return v;
 }
+// A gauge reading is stale when it is much older than the newest reading in the
+// same batch. Stale gauges are shown as Unknown, not as their old severity.
+const STALE_READING_MS = 24*3600*1000;
+function flagStaleReadings(list){
+  const times = list.map(g=>mytNaive(g && g.water_level_update_datetime));
+  const newest = times.reduce((m,t)=>Number.isFinite(t)&&t>m?t:m, -Infinity);
+  list.forEach((g,i)=>{
+    const t = times[i];
+    g.reading_stale = !Number.isFinite(newest) || !Number.isFinite(t) || (newest - t) > STALE_READING_MS;
+  });
+  return list;
+}
 function normalizeGauge(g){
   return Object.assign({}, g, {
     water_level_update_datetime: normDateTime(g && g.water_level_update_datetime),
@@ -864,6 +908,7 @@ function mapSnapshot(rows){
   const ind = r => {
     const v = (r.wl_severity_level||'').toUpperCase();
     if(['NORMAL','ALERT','WARNING','DANGER'].includes(v)) return v;
+    if(v==='ERROR') return 'UNKNOWN'; // feed error: never guess a severity from thresholds
     const lvl = num(r.clean_water_level), thr = k => num(r[k]);
     if(lvl==null) return null;
     if(thr('danger')!=null && lvl>=thr('danger')) return 'DANGER';
@@ -1058,7 +1103,7 @@ function renderGauges(){
   const prevListScroll=listEl.scrollTop, prevSideScroll=sideEl?sideEl.scrollTop:0;
   const prevOpenSid=openGaugeSid;
   dataMode = /historical/i.test(gaugeSource) ? 'historical' : (/\bcached\b/i.test(gaugeSource) ? 'cached' : (gaugeSource.startsWith('Live') ? 'live' : 'stale'));
-  const counts={NORMAL:0,ALERT:0,WARNING:0,DANGER:0};
+  const counts={NORMAL:0,ALERT:0,WARNING:0,DANGER:0,UNKNOWN:0};
   gauges.forEach(g=>counts[indOf(g)]++);
   let popupDropped=false;
   if(prevOpenSid){
@@ -1137,11 +1182,11 @@ function renderGauges(){
 let annTimer=null;
 function renderGaugeList(){
   const q = (($('gaugeSearch').value||'').trim().toLowerCase());
-  const order={DANGER:0,WARNING:1,ALERT:2,NORMAL:3};
+  const order={DANGER:0,WARNING:1,ALERT:2,NORMAL:3,UNKNOWN:4};
   const inFilter = g => !gaugeFilter || indOf(g)===gaugeFilter;
   const base = gauges.filter(inFilter);
   const sorted=[...base].sort((a,b)=>(order[indOf(a)]??4)-(order[indOf(b)]??4)|| (b.water_level_current-a.water_level_current));
-  const active=sorted.filter(g=>indOf(g)!=='NORMAL').slice(0,60);
+  const active=sorted.filter(g=>{const k=indOf(g);return k!=='NORMAL'&&k!=='UNKNOWN';}).slice(0,60);
   const matches = g => gaugeMatchesQuery(g,q);
   const list = q ? sorted.filter(matches).slice(0,60) : (active.length?active:sorted.slice(0,20));
   const gaugeCard = g=>{
@@ -1150,11 +1195,11 @@ function renderGaugeList(){
     const ind = rising ? 'rising' : indKey.toLowerCase();
     const margin = marginText(g);
     return `<button type="button" class="gauge ${ind}" data-idx="${gauges.indexOf(g)}" data-sid="${esc(g.station_id)}" title="Show on map">
-      <span class="lvl" style="color:${rising?'#a78bfa':IND_COLOR[indKey]}">${rising?'RISING RISK':esc(indKey)}</span>
+      <span class="lvl" style="color:${rising?'#a78bfa':IND_COLOR[indKey]}">${rising?'RISING RISK':esc(g.reading_stale?'STALE':indKey)}</span>
       <span class="name">${esc(g.station_name)}</span>
       <span class="meta">${esc(g.main_basin||g.sub_basin||'')} · ${esc(g.district)}, ${esc(g.state)}<br>
       Level ${esc(g.water_level_current)} m${margin?` · ${esc(margin)}`:''} · trend ${esc(trendText(g))}<br>
-      ${(g.rainfall_latest_1hr!=null||g.rainfall_total_today!=null)?`Rain at nearest station (observed) 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm · `:''}${g.rainfall_hourly?`model at gauge 1h ${esc(g.rainfall_hourly.h1)} · 3h ${esc(g.rainfall_hourly.h3)} · 24h ${esc(g.rainfall_hourly.h24)} mm`:'model rain unavailable'}${g.nearest_rain_station?`<br>Nearest rain station (observed): ${esc(g.nearest_rain_station.station_name)} (${esc(g.nearest_rain_station.distance_km)} km)`:''} · ${esc(g.water_level_update_datetime)} MYT${g.rainfall_hourly&&g.rainfall_hourly.f6!=null?`<br><span style="color:#38bdf8">Rain next 6h (model forecast) ${esc(g.rainfall_hourly.f6)} mm · next 24h ${esc(g.rainfall_hourly.f24)} mm</span>`:''}</span>
+      ${(g.rainfall_latest_1hr!=null||g.rainfall_total_today!=null)?`Rain at nearest station (observed) 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm · `:''}${g.rainfall_hourly?`model at gauge 1h ${esc(g.rainfall_hourly.h1)} · 3h ${esc(g.rainfall_hourly.h3)} · 24h ${esc(g.rainfall_hourly.h24)} mm`:'model rain unavailable'}${g.nearest_rain_station?`<br>Nearest rain station (observed): ${esc(g.nearest_rain_station.station_name)} (${esc(g.nearest_rain_station.distance_km)} km)`:''} · ${esc(g.water_level_update_datetime)} MYT${g.reading_stale?`<br><span style="color:#fbbf24">Stale reading — not current conditions</span>`:''}${g.rainfall_hourly&&g.rainfall_hourly.f6!=null?`<br><span style="color:#38bdf8">Rain next 6h (model forecast) ${esc(g.rainfall_hourly.f6)} mm · next 24h ${esc(g.rainfall_hourly.f24)} mm</span>`:''}</span>
     </button>`;
   };
   const h1of = g => Math.max(g.rainfall_hourly?g.rainfall_hourly.h1:-1, g.rainfall_latest_1hr!=null?g.rainfall_latest_1hr:-1);
@@ -1163,15 +1208,20 @@ function renderGaugeList(){
   const risingList = risingMatched.slice(0,20);
   const matchCount = q ? sorted.filter(matches).length : base.length;
   const filterMatchCount = base.length;
-  const mainShown = list.filter(g=>!isRisingRisk(g));
+  const mainShown = list.filter(g=>!isRisingRisk(g) && indOf(g)!=='UNKNOWN');
   const shownCount = mainShown.length + risingList.length;
   const risingHead = risingList.length ? `<div class="rising-head">Rising risk — heavy rain, level still normal (≥11 mm/h or ≥30 mm/3h) (${risingMatched.length})</div>` : '';
   const risingMore = risingMatched.length>risingList.length ? `<div class="note" style="margin-top:6px">Showing ${risingList.length} of ${risingMatched.length} rising-risk gauges — refine your search to narrow.</div>` : '';
   const risingHtml = risingHead + risingList.map(gaugeCard).join('') + risingMore;
+  const unknownAll = base.filter(g=>indOf(g)==='UNKNOWN' && (!q || matches(g)));
+  const unknownList = unknownAll.slice(0,60);
+  const unknownHead = unknownList.length ? `<div class="rising-head" style="color:var(--dim)">Unknown or stale readings — not current (${unknownAll.length})</div>` : '';
+  const unknownMore = unknownAll.length>unknownList.length ? `<div class="note" style="margin-top:6px">Showing ${unknownList.length} of ${unknownAll.length} unknown or stale gauges — refine your search to narrow.</div>` : '';
+  const unknownHtml = unknownHead + unknownList.map(gaugeCard).join('') + unknownMore;
   let listHtml = '';
   if(gaugeFilter) listHtml += `<div class="note" style="margin-bottom:6px">Filter: <b>${esc(gaugeFilter)}</b> <button type="button" class="btn" id="clearFilter" style="margin-left:6px">Clear filter</button></div>`;
   if(q && matchCount>60) listHtml += `<div class="note" style="margin-bottom:6px">Showing ${shownCount} of ${matchCount} matches — refine your search.</div>`;
-  listHtml += mainShown.map(gaugeCard).join('') + risingHtml;
+  listHtml += mainShown.map(gaugeCard).join('') + risingHtml + unknownHtml;
   const noMatch = gaugeFilter || q;
   const emptyMsg = noMatch
     ? `No gauges match${gaugeFilter?' the '+esc(gaugeFilter)+' filter':''}${q?' “'+esc(q)+'”':''}. ${q?'<button type="button" class="btn" id="clearSearch" style="margin-left:6px">Clear search</button>':''}${gaugeFilter?'<button type="button" class="btn" id="clearFilter" style="margin-left:6px">Clear filter</button>':''}`
@@ -1571,7 +1621,7 @@ async function refreshAll(){
   const tasks = [
     fetchGauges().then(async d=>{
       const firstLoad=!gauges.length;
-      gauges=d.map(normalizeGauge);
+      gauges=flagStaleReadings(d.map(normalizeGauge));
       if(firstLoad) renderGauges();
       setLoadProgress('Gauges loaded — loading model rain… rising-risk flags may update when it arrives.');
       const hs=await fetchHourlyRain(gauges,(done,total)=>setLoadProgress('Loading model rain — batch '+done+' of '+total+'… rising-risk flags may update when it arrives.'));
@@ -1583,7 +1633,7 @@ async function refreshAll(){
       console.warn(e); fail.push('gauges');
       const c=lsGet('gauges');
       if(c && Array.isArray(c.d) && c.d.length){
-        gauges=c.d;
+        gauges=flagStaleReadings(c.d);
         gaugeSource='Cached gauge snapshot ('+((typeof c.source==='string'&&c.source)?c.source:'earlier fetch')+')';
         gaugesFromCache=true;
         renderGauges();
@@ -1785,10 +1835,10 @@ function nearCard(g, km){
   const dist=(km<10?km.toFixed(1):String(Math.round(km)))+' km';
   const margin=marginText(g);
   return `<button type="button" class="gauge ${ind}" data-sid="${esc(g.station_id)}" title="Show on map">
-    <span class="lvl" style="color:${rising?'#a78bfa':IND_COLOR[indKey]}">${rising?'RISING RISK':esc(indKey)}</span>
+    <span class="lvl" style="color:${rising?'#a78bfa':IND_COLOR[indKey]}">${rising?'RISING RISK':esc(g.reading_stale?'STALE':indKey)}</span>
     <span class="name">${esc(g.station_name)}</span>
     <span class="meta">${esc(dist)} away · ${esc(g.district)}, ${esc(g.state)}<br>
-    Level ${esc(g.water_level_current)} m${margin?` · ${esc(margin)}`:''} · trend ${esc(trendText(g))} · rain 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.rainfall_hourly&&g.rainfall_hourly.f6!=null?`<br>Rain next 6h (model forecast) ${esc(g.rainfall_hourly.f6)} mm`:''}</span>
+    Level ${esc(g.water_level_current)} m${margin?` · ${esc(margin)}`:''} · trend ${esc(trendText(g))} · rain 1h ${rv(g.rainfall_latest_1hr)} mm · today ${rv(g.rainfall_total_today)} mm${g.reading_stale?' · <span style="color:#fbbf24">Stale reading — not current</span>':''}${g.rainfall_hourly&&g.rainfall_hourly.f6!=null?`<br>Rain next 6h (model forecast) ${esc(g.rainfall_hourly.f6)} mm`:''}</span>
   </button>`;
 }
 const NEAR_DENIED='Location denied. Allow location access for this page in your browser, then press Near me again. You can still search for a station by name.';
@@ -2000,7 +2050,7 @@ setInterval(updateClock,30000);
 // load cached (validate shapes so corrupt/old cache can't stop startup)
 const cg=lsGet('gauges');
 if(cg && Array.isArray(cg.d) && cg.d.length){
-  gauges=cg.d;
+  gauges=flagStaleReadings(cg.d);
   gaugeSource='Cached gauge snapshot ('+((typeof cg.source==='string'&&cg.source)?cg.source:'earlier fetch')+')';
   try{ renderGauges(); }catch(e){ console.warn('cached gauges invalid', e); gauges=[]; }
 }

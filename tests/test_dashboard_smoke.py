@@ -37,7 +37,7 @@ REQUIRED_IDS = {
     "mapSearch", "mapNearBtn", "windUpdated", "dataSourceSummary", "proxyError",
     "autoChip", "autoChipTxt", "tbDateMain", "tbDateAge", "legendRainScale",
     "legendRain", "legendClimate", "nearResults", "searchAnnouncer", "mapFail",
-    "gaugeSearch", "nearBtn", "shareBtn", "proxyReset",
+    "gaugeSearch", "nearBtn", "shareBtn", "proxyReset", "mapUnlock", "mapLock",
 }
 
 # Trimmed fields the page and snapshot mapper expect on each row.
@@ -185,6 +185,62 @@ class TestDashboardStructure(unittest.TestCase):
         # Gauge cards are real buttons for keyboard/touch accessibility.
         self.assertIn('<button type="button" class="gauge ${ind}"', self.html)
         self.assertNotIn('<div class="gauge ${ind}"', self.html)
+
+    def test_mobile_page_scroll_rules_are_present(self):
+        # On narrow screens the whole page must scroll, not only the side panel.
+        for rule in (
+            "html{height:auto;overflow-x:hidden}",
+            "body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}",
+            ".app{grid-template-columns:1fr;grid-template-rows:minmax(220px,42vh) auto;"
+            "grid-template-rows:minmax(220px,42dvh) auto;height:auto;flex:1 0 auto;"
+            "min-height:0;overflow:visible}",
+            ".side{max-height:none;min-height:0;overflow:visible;",
+            ".local-card{position:static}",
+        ):
+            self.assertIn(rule, self.html, f"missing mobile scroll rule: {rule!r}")
+        # Short landscape keeps an auto second row so the page can still scroll.
+        self.assertIn(
+            ".app{grid-template-rows:45vh minmax(320px,auto);"
+            "grid-template-rows:45dvh minmax(320px,auto)}",
+            self.html,
+        )
+        # The mobile header scrolls away and the map lets swipes scroll the page
+        # until the user taps the overlay to use the map.
+        self.assertIn(".topbar{position:static;backdrop-filter:none;background:var(--bg)}", self.html)
+        self.assertIn(".map-unlock{display:flex;position:absolute;inset:0;z-index:900;", self.html)
+        self.assertIn(".map-wrap.map-active .map-unlock{display:none}", self.html)
+        self.assertIn(".map-wrap.map-active .map-lock{display:inline-flex;", self.html)
+        for token in (
+            "map.scrollWheelZoom.disable();",
+            "map.scrollWheelZoom.enable();",
+            "classList.add('map-active')",
+            "if(mapUnlock) mapUnlock.addEventListener('click'",
+            "function lockMap(){ if(mapWrap) mapWrap.classList.remove('map-active'); }",
+            "if(mapLock) mapLock.addEventListener('click', lockMap);",
+            "!mapWrap.contains(e.target)) lockMap();",
+        ):
+            self.assertIn(token, self.inline_js, f"inline JS missing mobile map scroll rule: {token!r}")
+
+    def test_unknown_and_stale_gauge_rules_are_present(self):
+        # Stale readings and feed errors must render as UNKNOWN, never as a severity.
+        for token in (
+            "const STALE_READING_MS = 24*3600*1000;",
+            "function flagStaleReadings(list){",
+            "g.reading_stale = !Number.isFinite(newest) || !Number.isFinite(t) || (newest - t) > STALE_READING_MS;",
+            "if(g && g.reading_stale) return 'UNKNOWN';",
+            "return (Object.prototype.hasOwnProperty.call(IND_COLOR,v) && v!=='UNKNOWN') ? v : 'UNKNOWN';",
+            "if(v==='ERROR') return 'UNKNOWN';",
+            "gauges=flagStaleReadings(d.map(normalizeGauge));",
+            "gauges=flagStaleReadings(c.d);",
+            "gauges=flagStaleReadings(cg.d);",
+            "gauges.forEach(g=>counts[indOf(g)]++);",
+            "if(indOf(g)!=='NORMAL') return false;",
+            "Unknown or stale readings \u2014 not current",
+            "Stale reading \u2014 not current conditions",
+        ):
+            self.assertIn(token, self.inline_js, f"inline JS missing stale/unknown rule: {token!r}")
+        # Counts must use indOf(), not the raw indicator from the feed.
+        self.assertNotIn("counts[g.water_level_indicator", self.inline_js)
 
     def test_overhaul_controls_are_wired_and_accessible(self):
         # Previously dead controls now have listeners and state handlers.
