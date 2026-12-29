@@ -659,7 +659,8 @@ if(!hasLeaflet){
   const stubMap = { _loaded:false,
     setView(){return this;}, on(){return this;}, once(){return this;}, off(){return this;},
     removeLayer(){}, hasLayer:()=>false, flyTo(){}, fitBounds(){}, closePopup(){return this;},
-    getZoom:()=>6, getCenter:()=>({lat:4.2,lng:108.5}) };
+    getZoom:()=>6, getCenter:()=>({lat:4.2,lng:108.5}),
+    scrollWheelZoom:{disable(){},enable(){}}, dragging:{disable(){},enable(){}}, touchZoom:{disable(){},enable(){}} };
   window.L = {
     map: ()=>stubMap,
     tileLayer: ()=>{ const o=stub(); o.on=()=>o; return o; },
@@ -674,6 +675,7 @@ else map.setView([4.2,108.5],6);
 // On narrow screens the page scrolls first: the map takes touches only after a tap.
 const narrowMap = window.matchMedia('(max-width:900px)');
 function syncMapScrollMode(){
+  if(!map.scrollWheelZoom) return;
   if(narrowMap.matches) map.scrollWheelZoom.disable();
   else map.scrollWheelZoom.enable();
 }

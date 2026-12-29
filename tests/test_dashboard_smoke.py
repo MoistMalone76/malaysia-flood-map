@@ -211,6 +211,8 @@ class TestDashboardStructure(unittest.TestCase):
         self.assertIn(".map-wrap.map-active .map-unlock{display:none}", self.html)
         self.assertIn(".map-wrap.map-active .map-lock{display:inline-flex;", self.html)
         for token in (
+            "if(!map.scrollWheelZoom) return;",
+            "scrollWheelZoom:{disable(){},enable(){}}",
             "map.scrollWheelZoom.disable();",
             "map.scrollWheelZoom.enable();",
             "classList.add('map-active')",
