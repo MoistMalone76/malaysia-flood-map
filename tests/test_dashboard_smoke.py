@@ -171,6 +171,20 @@ class TestDashboardStructure(unittest.TestCase):
         self.assertIn('id="settingsBtn"', self.html)
         self.assertIn('aria-controls="settingsPanel"', self.html)
         self.assertIn("body.settings-open .settings-panel", self.html)
+        # Phone header: one row, icon-only buttons, compact legend, hidden explainer.
+        for rule in (
+            ".topbar-inner{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:6px;flex-wrap:nowrap}",
+            ".tb-stats{margin-left:auto;flex:0 1 auto;flex-wrap:nowrap;justify-content:flex-end;gap:6px;min-width:0}",
+            ".tb-stats .btn{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;gap:0;font-size:.9rem}",
+            ".tb-stats .btn-label{display:none}",
+            ".legend-bar{padding:4px 10px 6px;gap:4px 8px;font-size:.62rem}",
+            ".legend-extra,.legend-long{display:none}",
+            ".disclaimer{font-size:.62rem}",
+            "  .phone-count{display:none}",
+            ".legend-items .legend-layer{display:none}",
+        ):
+            self.assertIn(rule, self.html, f"missing compact mobile header rule: {rule!r}")
+        self.assertNotIn(".tb-stats .btn-label{display:inline}", self.html)
         # Touch-friendly sizes, single scrolling pane, and wrapping text.
         self.assertIn("min-height:44px", self.html)
         self.assertIn("font-size:16px", self.html)

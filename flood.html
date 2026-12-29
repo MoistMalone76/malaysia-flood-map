@@ -110,8 +110,8 @@ input,select,button,.gauge,.legend-item,.check-label{touch-action:manipulation}
 .leaflet-control-attribution a{color:var(--cool)!important}
 .tb-dot.manual{background:var(--dim2)}
 .legend-items .mk{width:18px;height:18px;margin:0;font-size:9px;border-width:1.5px;flex-shrink:0}
-.legend-layer{display:none}
-.legend-layer.on{display:inline-flex}
+.legend-items .legend-layer{display:none}
+.legend-items .legend-layer.on{display:inline-flex}
 .legend-rain-scale{display:none;gap:4px;align-items:center;font:600 .6rem var(--mono);color:var(--dim)}
 .legend-rain-scale.on{display:inline-flex}
 .legend-rain-scale .legend-dot{width:8px;height:8px}
@@ -234,21 +234,23 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 .leaflet-container a.leaflet-popup-close-button{width:32px;height:32px;font-size:22px;line-height:30px;padding:0}
 
 @media(max-width:900px){
-  .topbar-inner{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:8px;flex-wrap:wrap}
-  .brand{flex:1 1 auto}
+  .topbar-inner{padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:6px;flex-wrap:nowrap}
+  .brand{flex:1 1 auto;min-width:0}
   .brand-txt b,.brand-title{font-size:.82rem}
-  .tb-stats{margin-left:auto;flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end}
+  .tb-stats{margin-left:auto;flex:0 1 auto;flex-wrap:nowrap;justify-content:flex-end;gap:6px;min-width:0}
   .tb-chip:not(.status-pill):not(.phone-count),.tb-clock{display:none}
   .phone-count{display:inline-flex}
   .map-local-bar{display:flex}
   .map-local-bar input,.map-local-bar .btn{min-height:44px;font-size:16px}
-  .tb-stats .btn{min-width:44px;min-height:44px;padding:0 10px;font-size:.72rem}
-  .tb-stats .btn-label{display:inline}
+  .tb-stats .btn{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;gap:0;font-size:.9rem}
+  .tb-stats .btn-label{display:none}
   .settings-btn{display:inline-flex}
-  .date-badge{font-size:.58rem;padding:4px 7px;max-width:172px}
-  .legend-bar{padding:6px 10px;gap:6px;font-size:.75rem}
-  .legend-items{gap:8px}
-  .legend-extra{display:inline-flex}
+  .date-badge{font-size:.58rem;padding:4px 7px;max-width:172px;flex:0 1 auto;min-width:0}
+  .legend-bar{padding:4px 10px 6px;gap:4px 8px;font-size:.62rem}
+  .legend-items{gap:4px 8px}
+  .legend-item{gap:4px}
+  .legend-items .mk{width:16px;height:16px;font-size:8px}
+  .legend-extra,.legend-long{display:none}
   .settings-panel{display:none}
   body.settings-open .settings-backdrop{display:block;position:fixed;inset:0;z-index:1400;background:rgba(0,0,0,.55)}
   body.settings-open .settings-panel{display:flex;position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;z-index:1450;flex-direction:column;align-items:stretch;gap:12px;max-height:82vh;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border:1px solid var(--line2);border-bottom:none;border-radius:18px 18px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.55);font:600 .8rem var(--sans)}
@@ -286,7 +288,7 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
   .note{font-size:.75rem}
   .status-line{font-size:.7rem}
   .rising-head{font-size:.75rem}
-  .disclaimer{font-size:.75rem}
+  .disclaimer{font-size:.62rem}
   .rain-scale{font-size:.68rem}
   .arus-meta{font-size:.7rem}
   .arus-stat span{font-size:.62rem}
@@ -306,6 +308,7 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
 }
 @media(max-width:480px){
   .date-badge{display:inline-block;max-width:140px}
+  .phone-count{display:none}
   .status-pill{font-size:.62rem;padding:3px 7px}
   .near-row{flex-wrap:wrap}
   .near-row #gaugeSearch{flex:1 1 100%}
@@ -351,7 +354,7 @@ input[type="checkbox"]{width:17px;height:17px;flex-shrink:0}
       <span class="legend-item"><span class="mk mk-alert"><span>A</span></span>Alert</span>
       <span class="legend-item"><span class="mk mk-warning"><span>W</span></span>Warning</span>
       <span class="legend-item"><span class="mk mk-danger"><span>D</span></span>Danger</span>
-      <span class="legend-item"><span class="mk mk-rising"><span>R</span></span>Rising risk — heavy rain, level normal</span>
+      <span class="legend-item"><span class="mk mk-rising"><span>R</span></span>Rising risk<span class="legend-long"> — heavy rain, level normal</span></span>
       <span class="legend-item legend-layer" id="legendRain"><span class="legend-dot" style="background:#38bdf8"></span>Rain stations (today)</span>
       <span class="legend-item legend-layer" id="legendClimate"><span class="legend-dot" style="background:#f97316"></span>Flood-prone (Selangor only)</span>
       <span class="legend-rain-scale" id="legendRainScale" aria-label="Rain today colour scale"><span class="legend-dot" style="background:#64748b"></span>0 <span class="legend-dot" style="background:#38bdf8"></span>≤10 <span class="legend-dot" style="background:#34d399"></span>≤30 <span class="legend-dot" style="background:#fbbf24"></span>≤60 <span class="legend-dot" style="background:#f87171"></span>&gt;60 mm</span>
